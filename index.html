@@ -264,6 +264,7 @@
   #materiell{display:none}
   /* verktøy (eigen fane): små nettverktøy som ligg i mappa «verktoy» */
   #verktoy{display:none}
+  .betamerke{display:inline-block;vertical-align:middle;margin-left:6px;background:#FFE36E;color:#5a4500;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
   body.vis-verktoy #verktoy{display:block;padding-top:24px}
   body.vis-verktoy .toolbar,body.vis-verktoy #catalog,body.vis-verktoy .mattoolbar,body.vis-verktoy #materiell{display:none}
   body.view-detail #verktoy,body.sok-alt #verktoy{display:none}
@@ -732,6 +733,21 @@
           <span class="tematag">Virker uten nett</span>
           <span class="tematag">Bildene blir på enheten</span>
           <span class="tematag">Rammer: verdensrommet, reise</span>
+        </div>
+        <span class="vk-opne">Åpne verktøyet →</span>
+      </a>
+      <a class="mat-card vk-card" href="verktoy/itop-starter/index.html" style="--cc:#2F5D50">
+        <div class="mat-top">
+          <div class="mat-ic">📋</div>
+          <div class="mat-h">
+            <h3>ITOP-starter <span class="betamerke">Beta</span></h3>
+            <p>Lag utkast til ITOP for Karmøy kommune (del 1, 2 og 3) ved å krysse av. Kompetansemål fra LK20 med konkrete arbeidsmål, oppfølging av målene gjennom året, og forslag til konkreter fra Mykje Ting.</p>
+          </div>
+        </div>
+        <div class="temarad">
+          <span class="tematag">Ingenting sendes noe sted</span>
+          <span class="tematag">Kopier til SikkerSak</span>
+          <span class="tematag">Konkreter fra Mykje Ting</span>
         </div>
         <span class="vk-opne">Åpne verktøyet →</span>
       </a>
@@ -1832,6 +1848,7 @@ $("#f_fileInput").onchange=e=>{ const fs=[...e.target.files]; e.target.value="";
 $("#tabTing").onclick=()=>byttVisning('ting');
 $("#tabMat").onclick=()=>byttVisning('materiell');
 $("#tabVerktoy").onclick=()=>byttVisning('verktoy');
+window.addEventListener("load",()=>{ if(new URLSearchParams(location.search).get("vis")==="verktoy") byttVisning('verktoy'); });
 $("#matAdd").onclick=requestMatAdd;
 $("#matAddFile").onclick=()=>$("#m_fileInput").click();
 $("#m_fileInput").onchange=e=>{ const fs=[...e.target.files]; e.target.value=""; handterFilval(fs); };
