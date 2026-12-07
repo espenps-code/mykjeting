@@ -162,10 +162,34 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--aksent-mork);font-weig
 .spgruppe{border-top:1px solid #dfe9e4;padding:2px 0}.spgruppe summary{padding:8px 0}
 .kopikort.info{background:#f7f6f2;border-style:dashed}
 #utskrift{display:none}
-@media print{body.skriver>*:not(#utskrift){display:none!important}body.skriver #utskrift{display:block;font:12pt/1.45 Georgia,serif;color:#000;padding:0 8mm}
-#utskrift h1{font-size:18pt;margin:0 0 6px}#utskrift h2{font-size:13pt;margin:16px 0 4px;border-bottom:1px solid #999}
-.ark-info{font-family:system-ui,sans-serif;font-size:10pt}.ark-sp{break-inside:avoid;margin:8px 0}.ark-linjer{height:58px;background:repeating-linear-gradient(transparent 0 26px,#bbb 26px 27px)}
-.ark-smil{font-size:20pt;margin:4px 0}.ark-liten{font-size:9pt;color:#444}}
+@page{size:A4;margin:14mm 16mm}
+@media print{body.skriver{background:#fff}body.skriver>*:not(#utskrift){display:none!important}
+body.skriver #utskrift{display:block;font:10.5pt/1.4 Arial,Helvetica,sans-serif;color:#111}
+#utskrift .ark-topp{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:12px}
+#utskrift .ark-merke{font-size:8pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#444}
+#utskrift h1{font:700 21pt/1.1 "Source Serif 4",Georgia,serif;margin:3px 0 0}
+#utskrift .ark-felt{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+#utskrift .ark-felt div{font-size:8pt;color:#444;border-bottom:1px solid #111;padding-bottom:14px}
+#utskrift .ark-ramme{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;border:1px solid #111;padding:8px 11px;margin-bottom:12px;break-inside:avoid}
+#utskrift .ark-ramme b{display:block;margin-bottom:2px}
+#utskrift .ark-sitat{font:italic 11pt/1.35 "Source Serif 4",Georgia,serif}
+#utskrift .ark-gruppe{margin:0 0 12px;break-inside:avoid}
+#utskrift h2{display:flex;align-items:center;gap:8px;font:700 13pt/1.2 "Source Serif 4",Georgia,serif;margin:0 0 6px;border:0}
+#utskrift h2 span{font:700 9pt Arial,sans-serif;border:1.3px solid #111;border-radius:50%;width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center}
+#utskrift .ark-sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+#utskrift .ark-sp{break-inside:avoid}#utskrift .ark-sp.bred{grid-column:span 2}
+#utskrift .ark-sp b{font-weight:600}
+#utskrift .ark-l{height:19px;border-bottom:1px solid #999}
+#utskrift .ark-skala{display:flex;gap:16px;margin:4px 0 2px;font-size:8.5pt;flex-wrap:wrap}
+#utskrift .ark-skala span{display:inline-flex;align-items:center;gap:5px}
+#utskrift .ark-boks{width:13px;height:13px;border:1.3px solid #111;border-radius:3px;display:inline-block;flex:none}
+#utskrift .ark-smil{display:flex;gap:22px;margin:4px 0 2px}
+#utskrift .ark-smil svg{width:34px;height:34px}
+#utskrift .ark-sjekk{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:9.5pt}
+#utskrift .ark-sjekk div{display:flex;gap:7px;align-items:flex-start}#utskrift .ark-sjekk .ark-boks{margin-top:2px}
+#utskrift .ark-mal{list-style:none;padding:0;margin:0;font-size:9.5pt}#utskrift .ark-mal li{display:flex;gap:8px;padding:2px 0}
+#utskrift .ark-bunn{border-top:1px solid #111;padding-top:5px;margin-top:10px;font-size:8pt;color:#444;display:flex;justify-content:space-between;gap:12px}
+}
 
 /* ---- valgkort med overstrykningstusj ---- */
 :root{--tusj:#ffe36e;--tusj2:#ffd84a}
@@ -206,11 +230,77 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--aksent-mork);font-weig
 .verktoy{display:flex!important;flex-wrap:wrap;gap:8px}.verktoy button{flex:0 1 auto;min-width:150px}
 .wordlenker{margin-top:22px;padding-top:12px;border-top:1px solid #ece8de;font-size:.9rem;color:var(--dempet);line-height:1.8}
 .lenkeknapp{background:none;border:0;padding:0;color:var(--aksent-mork);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:.9rem}
+footer{max-width:1200px;margin:0 auto;padding:10px 18px 40px;color:var(--dempet);font-size:.85rem}
+@media (max-width:520px){.rad{grid-template-columns:1fr}h1{font-size:1.7rem}}
+
+/* ---- B-stil: arbeidsbok ---- */
+:root{--bg:#faf8f4;--blekk:#1f1d1a;--dempet:#5a554d;--linje:#e4ded3;--aksent:#2e5e4e;--aksent-mork:#1f4337;--aksent-lys:#eef3ef}
+html,body{font-size:16px}
+h1,h2{font-family:"Source Serif 4",Georgia,"Times New Roman",serif}
+.wrap>h1{font-size:1.75rem;margin:.1em auto .2em}
+h2{font-size:1.9rem;line-height:1.15;margin:.1em 0 .25em}
+.ingress{font-size:1rem}
+.trygg{background:#fff;border:1px solid var(--linje);color:var(--dempet);border-radius:10px;font-size:.88rem}
+.trygg svg{color:var(--aksent)}
+.kort{border-radius:12px;box-shadow:none}
+.kort-innhold{padding:22px 28px 10px}
+.steg-merke{font-size:.72rem;color:#8a8378}
+.stegbar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:10px 0 24px}
+.stegbar button{background:none;border:0;border-radius:0;padding:4px 0;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:.72rem;font-weight:500;color:#8a8378;min-width:0}
+.stegbar button i{display:block;height:4px;border-radius:2px;background:#e4ded3;transition:background .2s}
+.stegbar button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stegbar button.gjort{color:var(--dempet)}.stegbar button.gjort i{background:var(--aksent)}
+.stegbar button.naa{color:var(--blekk);font-weight:700}.stegbar button.naa i{background:var(--blekk)}
+.stegbar button:hover i{background:#b8b0a3}.stegbar button.gjort:hover i{background:var(--aksent-mork)}
+.stegbar button:focus-visible{outline:3px solid #9cc3b5;outline-offset:2px}
+@media (max-width:700px){.stegbar button span{display:none}}
+select,input[type=text],input[type=number],textarea{background:#fff;border:1px solid #d9d3c8;border-radius:8px;padding:10px 12px}
+button{border-radius:999px}
+.knapper{background:#fff;border-top:1px solid var(--linje);border-radius:0 0 12px 12px;padding:14px 28px calc(14px + env(safe-area-inset-bottom))}
+.hoved{background:var(--aksent);font-size:1rem;padding:12px 24px}
+.sekundar{background:transparent;border:1px solid #d9d3c8;font-weight:600}
+.sekundar:hover{border-color:var(--blekk)}
+.toppfaner{background:none;padding:0;gap:8px;border-radius:0}
+.toppfane{flex:0 0 auto;border:1px solid #d9d3c8;padding:7px 16px;font-size:.88rem;font-weight:600;color:var(--blekk)}
+.toppfane.aktiv{background:var(--blekk);border-color:var(--blekk);color:#faf8f4;box-shadow:none}
+.brikke{border:1px solid var(--linje);border-radius:10px}
+.brikke:hover{border-color:#b8b0a3;box-shadow:none}
+.brikke.valgt{background:#fff;border:1.5px solid var(--blekk);box-shadow:none}
+.brikke.valgt .boks{background:var(--blekk);border-color:var(--blekk);transform:none}
+.mal-liste input[type=checkbox]{border-radius:5px;border-color:#b8b0a3}
+.mal-liste input[type=checkbox]:checked{background:var(--blekk);border-color:var(--blekk);transform:none}
+.del{background:#f4f1ea;border-radius:8px}
+.del .mal-liste input[type=checkbox]:checked{background:var(--aksent);border-color:var(--aksent)}
+.overskrift-liten,.del .tittel,.mal-liste li.gruppe,.katalogtittel{color:#6b655c;letter-spacing:.07em}
+.teller{background:#f4f1ea;color:var(--blekk)}
+.guide{border:1px solid var(--linje);background:#fff;border-radius:10px}
+.guide-merke{background:#f4f1ea;color:var(--dempet)}
+.malkort,.mnd,.kopikort{border-radius:10px}
+.fane.aktiv{color:var(--blekk);border-bottom-color:var(--blekk)}
+.flis b{font-family:"Source Serif 4",Georgia,serif}
+.kopiknapp{border-radius:999px}
+.segknapp{border-radius:999px}.seg{border-radius:999px}
+.katalogdel{background:var(--aksent-lys);border-radius:10px}
+footer{font-size:.8rem}
+
+/* ---- v2: ryddigere kort og fremdrift ---- */
+.steg-merke{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:.8rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--dempet)}
+.steg-merke b{color:var(--blekk);font-weight:700}
+.stegpst{font-variant-numeric:tabular-nums;color:#6b655c}
+.stegbar{gap:4px;margin:8px 0 22px}
+.stegbar button{padding:6px 0;gap:0}
+.stegbar button i{height:6px;border-radius:3px}
+.skjult-tekst{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.brikker{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));grid-auto-rows:1fr;gap:6px}
+.brikke{align-items:center;gap:10px;padding:9px 12px;min-height:46px;font-size:.92rem;line-height:1.3;border-radius:8px}
+.brikke .boks{position:static;flex:0 0 18px;order:-1}
+.brikke.valgt .boks::after{left:auto;top:auto;position:relative;display:block;margin:1px 0 0 5px}
+.brikke:focus-within{outline:none}
+.brikke:has(input:focus-visible){outline:3px solid #9cc3b5;outline-offset:2px}
+.brikketeller{margin-left:10px;font-family:system-ui,sans-serif;font-size:.78rem;font-weight:600;color:var(--aksent);vertical-align:middle}
 .betabar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:1200px;margin:0 auto;padding:12px 18px 0;font-size:.88rem;color:var(--dempet)}
 .betabar a{color:var(--aksent-mork);font-weight:650;text-decoration:none}.betabar a:hover{text-decoration:underline}
 .betamerke2{background:#FFE36E;color:#5a4500;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 9px}
-footer{max-width:1200px;margin:0 auto;padding:10px 18px 40px;color:var(--dempet);font-size:.85rem}
-@media (max-width:520px){.rad{grid-template-columns:1fr}h1{font-size:1.7rem}}
 </style>
 </head>
 <body>
@@ -229,7 +319,7 @@ footer{max-width:1200px;margin:0 auto;padding:10px 18px 40px;color:var(--dempet)
   <div class="kort" id="kort">
     <div class="kort-innhold">
       <div class="steg-merke" id="stegMerke"></div>
-      <div class="fremdrift"><i id="fremdrift"></i></div>
+      <nav class="stegbar" id="stegbar" aria-label="Steg"></nav>
       <div id="stegInnhold"></div>
     </div>
     <div class="knapper" id="knapper">
@@ -506,8 +596,15 @@ function kobleBrikker(rot, arr){
       const v=inp.dataset.verdi;
       if(inp.checked){ if(!arr.includes(v)) arr.push(v); } else { const i=arr.indexOf(v); if(i>-1) arr.splice(i,1); }
       inp.closest('.brikke').classList.toggle('valgt',inp.checked);
+      tell();
     });
   });
+  let t=rot.previousElementSibling;
+  const h=(t&&/^H3$/.test(t.tagName))?t:null;
+  let c=document.createElement('span');c.className='brikketeller';
+  if(h){h.appendChild(c)}else{c.style.display='block';c.style.margin='0 0 6px';rot.before(c)}
+  function tell(){const n=rot.querySelectorAll('input:checked').length;c.textContent=n?`${n} valgt`:'';}
+  tell();
 }
 function trinnMedMal(fag){return Object.keys(LK20[fag].trinn).map(Number).sort((a,b)=>a-b)}
 function nærmesteTrinn(fag,t){const l=trinnMedMal(fag);t=Number(t);return l.find(x=>x>=t)||l[l.length-1]}
@@ -601,11 +698,19 @@ let STEG = [
   }}
 ];
 
+const KORTNAVN={"Trinn og skoleår":"Trinn","Elevsamtale og kartlegging":"Elevsamtale","Styrke og utfordringer":"Styrker","Organisering":"Organisering"};
+function tegnStegbar(ferdig){
+  const n=$('#stegbar');if(!n)return;
+  n.innerHTML=STEG.map((x,i)=>{const k=ferdig||i<steg?'gjort':i===steg?'naa':'';
+    return `<button type="button" class="${k}" data-i="${i}"${i===steg&&!ferdig?' aria-current="step"':''} title="${esc(x.tittel)}"><i></i><span class="skjult-tekst">${esc(x.tittel)}</span></button>`}).join('');
+  n.querySelectorAll('button').forEach(b=>b.onclick=()=>{steg=Number(b.dataset.i);vis()});
+}
 let steg=0;
 function vis(){
   const ferdig = steg>=STEG.length;
-  $('#stegMerke').textContent = ferdig?'Ferdig':`Steg ${steg+1} av ${STEG.length}`;
-  $('#fremdrift').style.width = ferdig?'100%':`${(steg+1)/STEG.length*100}%`;
+  const pst=Math.round((ferdig?STEG.length:steg)/STEG.length*100), nesteS=STEG[steg+1];
+  $('#stegMerke').innerHTML = ferdig?'<span>Ferdig</span><span class="stegpst">100 %</span>':`<span>Steg ${steg+1} av ${STEG.length} · <b>${esc(STEG[steg].tittel)}</b></span><span class="stegpst">${pst} % ferdig${nesteS?` · Neste: ${esc(KORTNAVN[nesteS.tittel]||nesteS.tittel)}`:''}</span>`;
+  tegnStegbar(ferdig);
   if(ferdig){ visFerdig(); return; }
   $('#knapper').classList.remove('skjult');
   STEG[steg].vis($('#stegInnhold'));
@@ -1613,15 +1718,27 @@ if(MAL==='karmoy'){
       ${sp.map(([t,l])=>`<details class="spgruppe"><summary>${esc(t)}</summary><ul class="tipsliste">${l.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></details>`).join('')}
       <details class="spgruppe"><summary>Tips til gjennomføringen</summary><ul class="tipsliste">${GJENNOMFORING.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details></div>`;
   };
+  const SMIL=(m)=>`<svg viewBox="0 0 40 40" fill="none" stroke="#111" stroke-width="2" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="14" cy="16" r="1.6" fill="#111"/><circle cx="26" cy="16" r="1.6" fill="#111"/><path d="${m}" stroke-linecap="round"/></svg>`;
+  const SMILEFJES=['M13 29q7-6 14 0','M13 27h14','M13 25q7 6 14 0','M12 24q8 9 16 0'];
   window.samtaleArkHtml=function(del,trinn,mal){
     const g=GUIDE[del],yngre=trinn<=4,sp=yngre?g.yngre:g.eldre;
-    const smil=yngre?'<div class="ark-smil">☹ &nbsp; 😐 &nbsp; 🙂 &nbsp; 😀</div>':'';
-    return `<h1>${esc(g.tittel)}</h1><p class="ark-info">Elevkode: ____________ &nbsp; Dato: ____________ &nbsp; Samtale med: ____________</p>
-      <p><i>«${esc(g.formaal)}»</i></p>
-      ${mal&&mal.length?`<h2>Mål vi har jobbet med</h2><ul>${mal.map(x=>`<li>${x.status==='naadd'?'✔ ':'○ '}${esc(x.tekst)}</li>`).join('')}</ul><p class="ark-liten">✔ = nådd · ○ = jobber fortsatt med</p>`:''}
-      ${sp.map(([t,l])=>`<h2>${esc(t)}</h2>${l.map(q=>`<div class="ark-sp"><b>${esc(q)}</b>${/fjeset/.test(q)?smil:''}<div class="ark-linjer"></div></div>`).join('')}`).join('')}
-      <h2>Det vi ønsker tilbakemelding på</h2><ul>${g.onsker.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-      <p class="ark-liten">Føres i SikkerSak under «Elevens stemme». Arket inneholder ikke navn – oppbevar og makuler det som annet elevmateriale.</p>`;
+    const linjer=n=>'<div class="ark-l"></div>'.repeat(n);
+    const sporsmal=q=>{
+      let ekstra='',n=2;
+      if(/fjeset/.test(q)){ekstra=`<div class="ark-smil">${SMILEFJES.map(SMIL).join('')}</div>`;n=1}
+      else if(/^Hvordan har du det i klassen\?|^Hvordan har du hatt det på skolen i år\?/.test(q)){ekstra=`<div class="ark-skala">${['1 · Veldig dårlig','2 · Dårlig','3 · Sånn passe','4 · Bra','5 · Veldig bra'].map(t=>`<span><i class="ark-boks"></i>${t}</span>`).join('')}</div>`;n=1}
+      else if(/^Hvor jobber du best/.test(q)){ekstra=`<div class="ark-skala">${['I klassen','I liten gruppe','Alene med en voksen','Et annet sted'].map(t=>`<span><i class="ark-boks"></i>${t}</span>`).join('')}</div>`;n=1}
+      const bred=ekstra||q.length>52;
+      return `<div class="ark-sp${bred?' bred':''}"><b>${esc(q)}</b>${ekstra}${linjer(n)}</div>`;
+    };
+    return `<div class="ark-topp"><div><div class="ark-merke">ITOP · ${del==='del3'?'Del 3':'Del 1'} · Elevens stemme</div><h1>${esc(g.tittel)}</h1></div><div class="ark-merke">${yngre?'1.–4. trinn':'5.–7. trinn'}</div></div>
+      <div class="ark-felt"><div>Elevkode</div><div>Trinn</div><div>Dato</div><div>Samtale med</div></div>
+      <div class="ark-ramme"><div><b>Si gjerne til eleven</b><div class="ark-sitat">«${esc(g.formaal)}»</div></div><div style="font-size:9pt"><b>Til den voksne</b>Ett spørsmål om gangen. Det er lov å ikke svare. Skriv elevens egne ord så nær som mulig.</div></div>
+      ${mal&&mal.length?`<div class="ark-gruppe"><h2>Målene vi har jobbet med</h2><ul class="ark-mal">${mal.map(x=>`<li><i class="ark-boks"></i>${x.status==='naadd'?'<b>Nådd:</b> ':''}${esc(x.tekst)}</li>`).join('')}</ul></div>`:''}
+      ${sp.map(([t,l],i)=>`<div class="ark-gruppe"><h2><span>${i+1}</span>${esc(t)}</h2><div class="ark-sp-grid">${l.map(sporsmal).join('')}</div></div>`).join('')}
+      <div class="ark-ramme" style="display:block"><b>Fikk vi svar på dette? <span style="font-weight:400;color:#444">(for den voksne)</span></b><div class="ark-sjekk">${g.onsker.map(t=>`<div><i class="ark-boks"></i>${esc(t)}</div>`).join('')}</div></div>
+      <div class="ark-gruppe"><b>Andre notater</b>${linjer(3)}</div>
+      <div class="ark-bunn"><span>Føres i SikkerSak under «Elevens stemme».</span><span>Arket inneholder ikke navn. Oppbevar og makuler det som annet elevmateriale.</span></div>`;
   };
   window.skrivUt=function(html){
     let d=document.getElementById('utskrift');if(!d){d=document.createElement('div');d.id='utskrift';document.body.appendChild(d)}
