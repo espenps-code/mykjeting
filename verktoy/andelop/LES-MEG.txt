@@ -15,6 +15,7 @@ FILENE
   ender/         de 30 badeendene (laget i Higgsfield)
   hinder/        stein, stokk, frosk, måke, bever, virvel, flagg, isflak,
                  laks, gjedde, oter, krok, snøball, fontene, gave, slede
+  musikk/        lop.mp3 (funky julelåt under løpet) og seier.mp3 (fanfare på pallen), laget med ElevenLabs Music i Higgsfield
   bakgrunn.webp  elva (speilvendes annenhver gang så den kan rulle i det uendelige)
 
 TIPS

@@ -163,6 +163,7 @@
       <div class="valg">
         <label><input type="checkbox" id="valgPall" checked> Trekk 1., 2. og 3. plass</label>
         <label><input type="checkbox" id="valgKommentar" checked> Vis kommentatoren</label>
+        <label><input type="checkbox" id="valgMusikk" checked> Spill funky musikk</label>
       </div>
       <button class="knapp gul stor" id="startKnapp" type="button" disabled>🦆 Start løpet!</button>
       <p class="liten" style="margin-top:10px" id="startHint">Legg til minst 2 deltakere.</p>
@@ -241,13 +242,14 @@ let deltakere=[];   // {id, navn, lodd, and}
 let lydPa=true;
 let nesteId=1;
 
-function lagre(){ try{ localStorage.setItem(LAGRING, JSON.stringify({deltakere,lydPa,pall:$("#valgPall").checked,kom:$("#valgKommentar").checked})); }catch(e){} }
+function lagre(){ try{ localStorage.setItem(LAGRING, JSON.stringify({deltakere,lydPa,pall:$("#valgPall").checked,kom:$("#valgKommentar").checked,mus:$("#valgMusikk").checked})); }catch(e){} }
 function hent(){
   try{
     const d=JSON.parse(localStorage.getItem(LAGRING)||"null");
     if(d){ deltakere=(d.deltakere||[]).slice(0,30); lydPa=d.lydPa!==false;
       if(d.pall===false) $("#valgPall").checked=false;
       if(d.kom===false) $("#valgKommentar").checked=false;
+      if(d.mus===false) $("#valgMusikk").checked=false;
       nesteId=deltakere.reduce((m,p)=>Math.max(m,p.id),0)+1; }
   }catch(e){}
 }
@@ -331,10 +333,30 @@ $("#limKnapp").onclick=()=>{
   $("#limInn").value=""; lagre(); visListe();
 };
 $("#tomKnapp").onclick=()=>{ if(deltakere.length && confirm("Fjerne alle deltakerne?")){ deltakere=[]; lagre(); visListe(); } };
-["#valgPall","#valgKommentar"].forEach(s=>$(s).onchange=lagre);
+["#valgPall","#valgKommentar","#valgMusikk"].forEach(s=>$(s).onchange=lagre);
 
 function oppdaterLydKnapp(){ $("#lydKnapp").textContent=lydPa?"🔊 Lyd på":"🔈 Lyd av"; $("#lydKnapp2").textContent=lydPa?"🔊":"🔈"; }
-$("#lydKnapp").onclick=$("#lydKnapp2").onclick=()=>{ lydPa=!lydPa; oppdaterLydKnapp(); lagre(); if(lydPa) lyd.init(); };
+$("#lydKnapp").onclick=$("#lydKnapp2").onclick=()=>{ lydPa=!lydPa; oppdaterLydKnapp(); lagre(); if(lydPa) lyd.init(); musikk.demp(!lydPa); };
+
+/* =========================================================
+   MUSIKK (laget med ElevenLabs Music i Higgsfield)
+   ========================================================= */
+const musikk={
+  lop:null, seier:null, fadeId:null,
+  lag(){ if(this.lop) return;
+    this.lop=new Audio("musikk/lop.mp3"); this.lop.loop=true; this.lop.preload="auto";
+    this.seier=new Audio("musikk/seier.mp3"); this.seier.preload="auto";
+    [this.lop,this.seier].forEach(a=>{ try{ a.preservesPitch=false; a.mozPreservesPitch=false; a.webkitPreservesPitch=false; }catch(e){} }); },
+  pa(){ return lydPa && $("#valgMusikk").checked; },
+  start(){ this.lag(); this.stopp(); if(!this.pa()) return;
+    clearInterval(this.fadeId); this.lop.currentTime=0; this.lop.volume=.6; this.lop.playbackRate=1; this.lop.play().catch(()=>{}); },
+  tempo(r){ if(this.lop && !this.lop.paused){ try{ this.lop.playbackRate=Math.max(.5,Math.min(1,r)); }catch(e){} } },
+  ferdig(){ if(!this.lop) return; const a=this.lop; clearInterval(this.fadeId);
+    this.fadeId=setInterval(()=>{ a.volume=Math.max(0,a.volume-.06); if(a.volume<=0){ a.pause(); clearInterval(this.fadeId);} },60);
+    if(this.pa()){ this.seier.currentTime=0; this.seier.volume=.8; this.seier.play().catch(()=>{}); return true; } return false; },
+  stopp(){ clearInterval(this.fadeId); [this.lop,this.seier].forEach(a=>{ if(a){ a.pause(); } }); },
+  demp(m){ [this.lop,this.seier].forEach(a=>{ if(a) a.muted=m; }); }
+};
 
 /* =========================================================
    LYD (lages i nettleseren, ingen lydfiler)
@@ -541,6 +563,7 @@ function ramme(naa){
   const malT=T_VINNER, sisteMalT=lop.maltid.get(lop.rekkefolge[Math.min(lop.vinnere.length,lop.rekkefolge.length)-1].id);
   let maalSakte = (lop.t>malT-2.6 && lop.t<sisteMalT+.4)? .38 : 1;
   lop.sakte+= (maalSakte-lop.sakte)*Math.min(1,dtEkte*4);
+  musikk.tempo(.55+.45*lop.sakte);
   const tidFor=lop.t;
   lop.t+=dtEkte*(lop.t<0?1:lop.sakte);
 
@@ -577,10 +600,10 @@ function ramme(naa){
   // mål
   lop.manus.forEach(m=>{
     if(!m.iMal && tt>=m.D){ m.iMal=true;
-      if(m.plass<lop.vinnere.length){ const ord=["VINNER","2. plass","3. plass"][m.plass]; melding(`${ord}: ${navnPa(m)}!`,true); if(m.plass===0){ lyd.fanfare(); konfetti(); } else lyd.kvakk(0,1.3); }
+      if(m.plass<lop.vinnere.length){ const ord=["VINNER","2. plass","3. plass"][m.plass]; melding(`${ord}: ${navnPa(m)}!`,true); if(m.plass===0){ musikk.tempo(1); konfetti(); if(lop.vinnere.length===1){ if(!musikk.ferdig()) lyd.fanfare(); } else lyd.kvakk(0,1.5); } else lyd.kvakk(0,1.3); }
     }
   });
-  if(!lop.ferdig && tt>sisteMalT+2.2){ lop.ferdig=true; visResultat(); }
+  if(!lop.ferdig && tt>sisteMalT+2.2){ lop.ferdig=true; if(lop.vinnere.length>1 && !musikk.ferdig()) lyd.fanfare(); visResultat(); }
 
   // kamera følger lederen, men holder pallplassene i bildet mot slutten
   // kamera: følg hovedfeltet (snittet av de 6 første), men hold lederen i bildet
@@ -862,10 +885,11 @@ function startLop(personer){
   $("#resultat").classList.remove("vis");
   tilpass();
   nyttLop(personer.map(p=>({...p})));
+  musikk.start();
   forrigeRamme=performance.now();
   requestAnimationFrame(ramme);
 }
-function stoppLop(){ lop=null; document.body.classList.remove("lopmodus"); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); visListe(); }
+function stoppLop(){ musikk.stopp(); lop=null; document.body.classList.remove("lopmodus"); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); visListe(); }
 
 $("#startKnapp").onclick=async()=>{ $("#startKnapp").disabled=true; await lastet; $("#startKnapp").disabled=false; startLop(deltakere); };
 $("#avbryt").onclick=stoppLop;
