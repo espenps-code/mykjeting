@@ -13,7 +13,8 @@ Navnene lagres bare i nettleseren på maskinen (localStorage). Ingenting sendes 
 FILENE
   index.html     selve siden
   ender/         de 30 badeendene (laget i Higgsfield)
-  hinder/        stein, stokk, frosk, måke, bever, virvel, flagg, isflak
+  hinder/        stein, stokk, frosk, måke, bever, virvel, flagg, isflak,
+                 laks, gjedde, oter, krok, snøball, fontene, gave, slede
   bakgrunn.webp  elva (speilvendes annenhver gang så den kan rulle i det uendelige)
 
 TIPS

@@ -366,7 +366,7 @@ function lastBilde(src){ return new Promise(r=>{ const im=new Image(); im.onload
 async function lastAlt(){
   const p=[];
   ENDER.forEach((_,i)=>p.push(lastBilde(andeBilde(i)).then(im=>bilder.ender[i]=im)));
-  ["stein","stokk","frosk","maake","bever","virvel","flagg","isflak"].forEach(n=>p.push(lastBilde(`hinder/${n}.webp`).then(im=>bilder.hinder[n]=im)));
+  ["stein","stokk","frosk","maake","bever","virvel","flagg","isflak","laks","gjedde","oter","krok","snoball","fontene","gave","slede"].forEach(n=>p.push(lastBilde(`hinder/${n}.webp`).then(im=>bilder.hinder[n]=im)));
   p.push(lastBilde("bakgrunn.webp").then(im=>bilder.bakgrunn=im));
   await Promise.all(p);
 }
@@ -401,11 +401,36 @@ const HENDELSER={
   stokk:{fart:.3, varighet:[1.4,2.0], tekst:["{a} sitter fast bak en tømmerstokk.","{a} prøver å dytte en stokk. Stokken vinner.","Stokk i veien for {a}!"]},
   bever:{fart:.04, varighet:[1.8,2.4], tekst:["En bever har bygd demning foran {a}!","{a} står i kø ved beverdemningen.","Beveren har stengt veien for {a}. Typisk."]},
   strom:{fart:2.1, varighet:[1.6,2.4], tekst:["{a} fant strømmen og suser av gårde!","Turbo! {a} rir på en strømvirvel.","{a} har oppdaget hurtigfila."]},
-  isflak:{fart:1.9, varighet:[1.8,2.6], tekst:["{a} surfer på et isflak!","{a} har funnet et isflak og tar en julesurf.","Isflak-ekspressen med {a} om bord!"]}
+  isflak:{fart:1.9, varighet:[1.8,2.6], tekst:["{a} surfer på et isflak!","{a} har funnet et isflak og tar en julesurf.","Isflak-ekspressen med {a} om bord!"]},
+  laks:{fart:.3, varighet:[1.0,1.4], tekst:["En laks hoppet rett over {a}!","{a} fikk en laks i fleisen.","Laksen tok luftveien over {a}. Imponerende, men ulovlig."]},
+  gjedde:{fart:2.4, varighet:[1.6,2.2], tekst:["En gjedde jager {a}! Det går fort nå!","{a} har fått gjedde i hælene og finner en gir ingen visste om.","Panikk! {a} padler for livet."]},
+  oter:{fart:2.0, varighet:[1.8,2.4], tekst:["En oter tar {a} med på magen!","{a} har fått otterskyss. Komfortabelt.","{a} sitter på en oter. Er det juks? Dommeren ser bort."]},
+  krok:{fart:.05, varighet:[1.4,2.0], tekst:["{a} har gått på kroken!","Noen fisker etter {a}. Feil fangst!","{a} henger fast i en fiskekrok."]},
+  snoball:{fart:.25, varighet:[1.0,1.5], tekst:["Snøball! {a} fikk den midt i nebbet.","Noen på elvebredden kastet snøball på {a}.","{a} ble truffet av en snøball. Hvem var det?!"]},
+  fontene:{fart:2.5, varighet:[1.5,2.0], tekst:["En fontene skyter {a} opp i lufta!","{a} tar heisen opp – og framover!","Wiii! {a} flyr på en vannstråle."]},
+  gave:{fart:1.9, varighet:[1.4,2.0], tekst:["{a} fant en julegave i elva og fikk ny energi!","Gave til {a}! Det var visst en turbo inni.","{a} åpnet en gave. Det var fart."]},
+  svimmel:{fart:.2, varighet:[1.4,2.0], tekst:["{a} krasjet og ser stjerner.","{a} er litt ør i nebbet nå.","Krasj! {a} må telle stjernene først."]}
 };
-const MOTGANG=["virvel","frosk","stein","stokk","bever"], MEDGANG=["maake","strom","isflak"];
+const MOTGANG=["virvel","frosk","stein","stokk","bever","laks","krok","snoball","svimmel"], MEDGANG=["maake","strom","isflak","gjedde","oter","fontene","gave"];
+const tilf=a=>a[Math.floor(tilfeldig()*a.length)];
 
-function lagManus(deltakereLop, rekkefolge, T){
+/* fellesøyeblikk som gjelder hele elva */
+const GLOBALE={
+  snostorm:{fart:.65, dur:3.6, tekst:["SNØSTORM! Alle endene sakker farten.","Snøstorm over elva! Ingen ser noe som helst."]},
+  stri:{fart:1.4, dur:3.0, tekst:["Stri strøm! Hele feltet får fart.","Elva tar seg opp – alle suser av gårde!"]},
+  nisse:{fart:1, dur:5.0, tekst:["Julenissen flyr over elva og slipper gaver!","Se opp! Nissen er ute og deler ut gaver."]}
+};
+function lagGlobale(T,personer){
+  const valg=stokk(Object.keys(GLOBALE)).slice(0,tilfeldig()<.5?2:3);
+  const tider=stokk([7,15,23,31].map(t=>t+mellom(-1.5,1.5))).slice(0,valg.length).sort((a,b)=>a-b);
+  return valg.map((navn,i)=>{
+    const gl={navn,t:tider[i],dur:GLOBALE[navn].dur,fart:GLOBALE[navn].fart};
+    if(navn==="nisse") gl.mottakere=stokk(personer.slice()).slice(0,Math.min(3,personer.length)).map(p=>p.id);
+    return gl;
+  });
+}
+
+function lagManus(deltakereLop, rekkefolge, T, globale=[]){
   // rekkefolge: hele lista i målrekkefølge (indeks 0 = vinner)
   const n=rekkefolge.length;
   const maltid=new Map();
@@ -428,11 +453,14 @@ function lagManus(deltakereLop, rekkefolge, T){
     const hendelser=[];
     const leggInn=(navn,u)=>{ const h=HENDELSER[navn]; hendelser.push({navn,t:u*D,dur:mellom(...h.varighet),fart:h.fart}); };
 
-    // hvem får hva
-    if(plass===0){ leggInn(MOTGANG[Math.floor(tilfeldig()*MOTGANG.length)],mellom(.32,.55)); leggInn(MEDGANG[Math.floor(tilfeldig()*MEDGANG.length)],mellom(.68,.84)); }
-    else if(plass<3){ if(tilfeldig()<.8) leggInn(MOTGANG[Math.floor(tilfeldig()*MOTGANG.length)],mellom(.25,.7)); if(tilfeldig()<.6) leggInn(MEDGANG[Math.floor(tilfeldig()*MEDGANG.length)],mellom(.55,.85)); }
-    else if(p===falsk){ leggInn("strom",mellom(.12,.22)); leggInn(["bever","virvel"][Math.floor(tilfeldig()*2)],mellom(.62,.72)); }
-    else { const ant=Math.floor(mellom(0,2.6)); for(let i=0;i<ant;i++){ const alle=[...MOTGANG,...MEDGANG]; leggInn(alle[Math.floor(tilfeldig()*alle.length)],mellom(.1,.85)); } }
+    // hvem får hva (flere hendelser enn før)
+    const alle=[...MOTGANG,...MEDGANG];
+    if(plass===0){ leggInn(tilf(alle),mellom(.08,.25)); leggInn(tilf(MOTGANG),mellom(.35,.55)); leggInn(tilf(MEDGANG),mellom(.68,.84)); }
+    else if(plass<3){ leggInn(tilf(alle),mellom(.08,.3)); leggInn(tilf(MOTGANG),mellom(.35,.65)); if(tilfeldig()<.7) leggInn(tilf(MEDGANG),mellom(.66,.86)); }
+    else if(p===falsk){ leggInn("strom",mellom(.1,.2)); leggInn(tilf(MEDGANG),mellom(.32,.45)); leggInn(tilf(["bever","virvel","krok"]),mellom(.62,.72)); }
+    else { const ant=1+Math.floor(mellom(0,2.99)); for(let i=0;i<ant;i++) leggInn(tilf(alle),mellom(.06,.88)); }
+    // gaver fra nissen
+    globale.filter(gl=>gl.navn==="nisse"&&gl.mottakere.includes(p.id)).forEach(gl=>hendelser.push({navn:"gave",t:gl.t+mellom(1.2,3),dur:mellom(1.4,2),fart:HENDELSER.gave.fart,fraNissen:true}));
     // ikke overlappende hendelser
     hendelser.sort((a,b)=>a.t-b.t);
     for(let i=1;i<hendelser.length;i++) if(hendelser[i].t<hendelser[i-1].t+hendelser[i-1].dur+.6) hendelser[i].t=hendelser[i-1].t+hendelser[i-1].dur+.6;
@@ -446,6 +474,7 @@ function lagManus(deltakereLop, rekkefolge, T){
       for(const h of hendelser){
         if(t>=h.t && t<h.t+h.dur){ const x=(t-h.t)/h.dur, myk=Math.sin(Math.PI*Math.min(1,x*1.4)); v*= 1+(h.fart-1)*Math.max(.25,myk); }
       }
+      for(const gl of globale) if(t>=gl.t && t<gl.t+gl.dur) v*=gl.fart;
       fart[k]=Math.max(.03,v);
     }
     // akkumuler og skaler så anda er i mål nøyaktig ved tid D
@@ -478,13 +507,14 @@ function nyttLop(personer){
   const vinnere=trekk(personer, Math.min(pall,personer.length));   // <- selve trekningen
   const resten=stokk(personer.filter(p=>!vinnere.includes(p)));
   const rekkefolge=[...vinnere,...resten];
-  const manus=lagManus(personer, rekkefolge, T_VINNER);
+  const globale=lagGlobale(T_VINNER,personer);
+  const manus=lagManus(personer, rekkefolge, T_VINNER, globale);
   // baner: spre endene i dybden
   const baner=stokk([...manus.keys()]);
   manus.forEach((m,i)=>{ m.bane=(baner[i]+.5)/manus.length; m.fase=mellom(0,6.28); m.forrigeHendelse=-1; });
   lop={personer, vinnere, rekkefolge, manus, t:-3.6, ekteStart:performance.now(), sakte:1,
        meldinger:[], sisteMelding:-99, leder:null, kamera:0, ferdig:false, partikler:[], snoflak:lagSno(140),
-       pynt:lagPynt(), kommentar:$("#valgKommentar").checked, nedtelling:4, maltid:new Map(manus.map(m=>[m.p.id,m.D]))};
+       globale, storm:lagSno(260), pynt:lagPynt(), kommentar:$("#valgKommentar").checked, nedtelling:4, maltid:new Map(manus.map(m=>[m.p.id,m.D]))};
 }
 function lagSno(n){ return Array.from({length:n},()=>({x:Math.random(),y:Math.random(),r:mellom(1,3.2),v:mellom(.02,.06),d:mellom(0,6.28)})); }
 function lagPynt(){
@@ -495,7 +525,7 @@ function lagPynt(){
 function melding(tekst,viktig=false){
   if(!lop||!lop.kommentar) return;
   const naa=lop.t;
-  if(!viktig && naa-lop.sisteMelding<2.2) return;
+  if(!viktig && naa-lop.sisteMelding<1.3) return;
   lop.sisteMelding=naa;
   lop.meldinger.unshift({tekst,t:naa}); lop.meldinger.length=Math.min(lop.meldinger.length,3);
 }
@@ -530,12 +560,15 @@ function ramme(naa){
         m.forrigeHendelse=i;
         h.x0=m.x;                       // hvor i elva det skjedde (for hinder som står stille)
         const tekster=HENDELSER[h.navn].tekst;
-        const viktig= m.plass<3 || m.falsk;
+        const viktig= m.plass<3 || m.falsk || h.fraNissen;
         melding(tekster[Math.floor(tilfeldig()*tekster.length)].replace("{a}",navnPa(m)), viktig);
-        if(viktig){ if(h.navn==="maake"||h.navn==="frosk") lyd.kvakk(0,1.2); else if(h.navn==="stein") lyd.tone(160,60,.15,"sine",.2); else lyd.plask(); }
+        if(viktig){ if(["maake","frosk","gjedde","fontene"].includes(h.navn)) lyd.kvakk(0,1.2); else if(h.navn==="stein") lyd.tone(160,60,.15,"sine",.2); else lyd.plask(); }
       }
     });
   });
+  // fellesøyeblikk
+  lop.globale.forEach(gl=>{ if(!gl.sagt && tt>=gl.t){ gl.sagt=true; melding(tilf(GLOBALE[gl.navn].tekst),true);
+    if(gl.navn==="nisse"){ lyd.tone(880,1320,.3,"triangle",.08); lyd.tone(1100,1650,.3,"triangle",.06,.25); } else lyd.plask(); } });
   // leder
   if(lop.t>3){
     const ledende=lop.manus.reduce((a,b)=>b.x>a.x?b:a);
@@ -647,6 +680,14 @@ function tegnAnd(m,kam,t,str){
     if(h.navn==="strom"){ g.save(); g.strokeStyle="rgba(255,255,255,.75)"; g.lineWidth=3; g.lineCap="round";
       for(let i=0;i<4;i++){ const yy=y+s*(.05+i*.09), len=s*(.6+((t*7+i)%1)*.5); g.beginPath(); g.moveTo(x-s*.45,yy); g.lineTo(x-s*.45-len,yy); g.stroke(); } g.restore(); }
   }
+  if(h){
+    const u=(t-h.t)/h.dur;
+    if(h.navn==="gjedde"){ tegnHinderBilde("gjedde",x-s*(1.0-.15*Math.sin(t*8)),y+s*.2,s*.62*(1+.06*Math.sin(t*16))); dy+=Math.sin(t*30)*s*.02; }
+    if(h.navn==="oter"){ tegnHinderBilde("oter",x,y+s*.36,s*.55); dy-=s*.16; }
+    if(h.navn==="fontene"){ const hh=s*(.4+1.4*Math.sin(u*Math.PI)); tegnHinderBilde("fontene",x,y+s*.42-hh/2,hh); løft=Math.sin(u*Math.PI)*s*1.25; }
+    if(h.navn==="gave" && u<.3){ tegnHinderBilde("gave",h.x0-kam+s*(.7-u*1.5),y+s*.22,s*.42); }
+    if(h.navn==="krok"){ rot=-.25+.05*Math.sin(t*6); g.save(); g.strokeStyle="rgba(40,40,40,.7)"; g.lineWidth=1.5; g.beginPath(); g.moveTo(x+s*.05,y-s*.38+dy); g.lineTo(x+s*.4,-10); g.stroke(); g.restore(); }
+  }
   // skygge
   g.save(); g.globalAlpha=.22; g.fillStyle="#0b3550"; g.beginPath(); g.ellipse(x,y+s*.42,s*.42,s*.08,0,0,Math.PI*2); g.fill(); g.restore();
   // anda
@@ -660,6 +701,13 @@ function tegnAnd(m,kam,t,str){
     const u=(t-h.t)/h.dur;
     if(h.navn==="frosk"){ const hopp=u>.85? (u-.85)/.15:0; tegnHinderBilde("frosk",x+s*.05+hopp*s*.8,y-s*.42-Math.sin(hopp*Math.PI)*s*.6+dy,s*.42); }
     if(h.navn==="maake"){ tegnHinderBilde("maake",x,y-løft-s*.62+Math.sin(t*10)*s*.03,s*.75); }
+    if(h.navn==="laks"){ const px=x+s*(-1+2*u), py=y-s*(.2+.9*Math.sin(u*Math.PI)); tegnHinderBilde("laks",px,py,s*.55,(u-.5)*1.4); }
+    if(h.navn==="krok"){ tegnHinderBilde("krok",x+s*.12,y-s*.55+dy,s*.42); }
+    if(h.navn==="snoball"){ if(u<.25){ const k=u/.25; tegnHinderBilde("snoball",x-s*(1.6-1.6*k),y-s*(.9-.6*k)-Math.sin(k*Math.PI)*s*.5,s*.3); }
+      else if(u<.5){ g.save(); g.globalAlpha=1-(u-.25)/.25; g.fillStyle="#fff"; for(let i=0;i<8;i++){ const a=i/8*6.28, r=s*(.15+(u-.25)*1.6); g.beginPath(); g.arc(x+Math.cos(a)*r,y-s*.2+Math.sin(a)*r,s*.05,0,7); g.fill(); } g.restore(); } }
+    if(h.navn==="svimmel"){ g.save(); g.fillStyle="#FFD43B"; g.strokeStyle="#7a5a00"; g.lineWidth=1; g.font=`${Math.round(s*.2)}px sans-serif`; g.textAlign="center";
+      for(let i=0;i<3;i++){ const a=t*5+i*2.09; g.fillText("★",x+Math.cos(a)*s*.32,y-s*.5+Math.sin(a)*s*.1+dy); } g.restore(); }
+    if(h.navn==="gave" && u>=.3 && u<.7){ g.save(); g.globalAlpha=1-(u-.3)/.4; g.fillStyle="#FFE066"; for(let i=0;i<6;i++){ const a=i*1.05+t*3; g.beginPath(); g.arc(x+Math.cos(a)*s*.45,y-s*.1+Math.sin(a)*s*.35,s*.04,0,7); g.fill(); } g.restore(); }
   }
   // navnelapp
   const fs=Math.max(12,Math.round(s*.17));
@@ -730,6 +778,28 @@ function tegnSno(dt){
   g.restore();
 }
 
+function tegnGlobale(t,dt){
+  lop.globale.forEach(gl=>{
+    if(t<gl.t || t>gl.t+gl.dur) return;
+    const u=(t-gl.t)/gl.dur, inn=Math.min(1,u*4,(1-u)*4);
+    if(gl.navn==="snostorm"){
+      g.save(); g.fillStyle=`rgba(235,245,255,${.32*inn})`; g.fillRect(0,0,W,H); g.fillStyle=`rgba(255,255,255,${.9*inn})`;
+      lop.storm.forEach(f=>{ f.x-=f.v*dt*9; f.y+=f.v*dt*3; if(f.x<0){f.x=1;f.y=Math.random();} if(f.y>1) f.y=0;
+        g.beginPath(); g.arc(f.x*W,f.y*H,f.r*1.3,0,7); g.fill(); }); g.restore();
+    }
+    if(gl.navn==="stri"){
+      g.save(); g.strokeStyle=`rgba(255,255,255,${.55*inn})`; g.lineWidth=3; g.lineCap="round";
+      for(let i=0;i<26;i++){ const y=H*(ELV.topp+.02+(ELV.bunn-ELV.topp-.04)*((i*.37)%1)), x=((i*211 - t*900)%(W+300)+W+300)%(W+300)-150;
+        g.beginPath(); g.moveTo(x,y); g.lineTo(x+120,y); g.stroke(); } g.restore();
+    }
+    if(gl.navn==="nisse"){
+      const sx=-W*.25+u*W*1.5, sy=H*(.12+.04*Math.sin(u*9));
+      tegnHinderBilde("slede",sx,sy,H*.21);
+      g.save(); for(let i=0;i<5;i++){ const fu=u*5-i*.6; if(fu<0||fu>1.4) continue;
+        const gx=-W*.25+(i*.6/5+.05)*W*1.5+ fu*40, gy=sy+fu*fu*H*.45; tegnHinderBilde("gave",gx,gy,H*.045,fu*3); } g.restore();
+    }
+  });
+}
 function konfetti(){ for(let i=0;i<220;i++) lop.partikler.push({x:W*mellom(.2,.8),y:H*mellom(-.1,.2),vx:mellom(-180,180),vy:mellom(-260,40),r:mellom(4,9),f:["#FFC21A","#D8402F","#2F8F5B","#6FB7E8","#F25CA2","#fff"][Math.floor(tilfeldig()*6)],rot:mellom(0,6),vr:mellom(-8,8)}); }
 function tegnKonfetti(dt){
   lop.partikler=lop.partikler.filter(p=>p.y<H+20);
@@ -757,6 +827,7 @@ function tegn(L,dt){
   const str=andStr();
   lop.manus.slice().sort((a,b)=>a.bane-b.bane).forEach(m=>tegnAnd(m,kam,t,str));
   tegnSno(dt);
+  tegnGlobale(t,dt);
   if(lop.sakte<.8){ g.save(); g.fillStyle=`rgba(0,0,0,${(1-lop.sakte)*.25})`; g.fillRect(0,0,W,H*.05); g.fillRect(0,H*.95,W,H*.05); g.restore(); }
   tegnTopplista(L);
   tegnMinikart(L);
