@@ -27,7 +27,7 @@
       radial-gradient(1200px 500px at 50% -120px,#2C5C8A 0%,transparent 70%),
       linear-gradient(#13283F,#1B3A5C 60%,#24507A);
     padding:24px 18px 60px;position:relative;overflow:hidden}
-  .sno{position:absolute;inset:0;pointer-events:none}
+  .sno{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .topp{max-width:1080px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:2}
   .tilbake{color:#cfe3f3;text-decoration:none;font-size:15px}
   .tilbake:hover{color:#fff}
@@ -953,9 +953,10 @@ document.addEventListener("fullscreenchange",()=>setTimeout(tilpass,100));
 
 /* ---------- snø på forsiden ---------- */
 (function(){
-  const c=$("#snoOppsett"), x=c.getContext("2d"); let fl=lagSno(90);
+  const c=$("#snoOppsett"), x=c.getContext("2d"); let fl=lagSno(160);
   function r(){ c.width=c.clientWidth; c.height=c.clientHeight; }
   r(); window.addEventListener("resize",r);
+  try{ new ResizeObserver(r).observe($("#oppsett")); }catch(e){}
   (function loop(){ if(!document.body.classList.contains("lopmodus")){ x.clearRect(0,0,c.width,c.height); x.fillStyle="rgba(255,255,255,.7)";
     fl.forEach(f=>{ f.y+=f.v*.012; f.x+=Math.sin(performance.now()/1500+f.d)*.0004; if(f.y>1){f.y=-.02;f.x=Math.random();} x.beginPath(); x.arc(f.x*c.width,f.y*c.height,f.r,0,7); x.fill(); }); }
     requestAnimationFrame(loop); })();
