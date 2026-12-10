@@ -1,0 +1,20 @@
+ANDELØPET – verktøy i Mykje Ting
+================================
+Loddtrekning som et andeløp i elva. Skriv navn og antall lodd, hver deltaker får sin egen badeand (maks 30).
+
+SLIK ER DET RETTFERDIG
+Vinnerne (1., 2. og 3. plass) trekkes med vektet loddtrekning i det øyeblikket du trykker start.
+Hvert lodd er like mye verdt. Etterpå "regisseres" løpet slik at endene kommer i mål i den rekkefølgen
+som ble trukket. Hindrene (virvler, frosker, bevere, måker ...) er bare underholdning.
+
+PERSONVERN
+Navnene lagres bare i nettleseren på maskinen (localStorage). Ingenting sendes noe sted.
+
+FILENE
+  index.html     selve siden
+  ender/         de 30 badeendene (laget i Higgsfield)
+  hinder/        stein, stokk, frosk, måke, bever, virvel, flagg, isflak
+  bakgrunn.webp  elva (speilvendes annenhver gang så den kan rulle i det uendelige)
+
+TIPS
+  Kjør i fullskjerm på storskjerm. "Nytt løp uten vinnerne" er fint når det er flere premierunder.

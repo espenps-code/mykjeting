@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andeløpet – trekning med badeender</title>
+<meta name="description" content="Rettferdig loddtrekning som et andeløp i elva. Skriv inn navn og antall lodd – vinnersjansen følger loddene.">
+<meta name="theme-color" content="#1B3A5C">
+<link rel="icon" href="ender/and01.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --natt:#13283F; --natt2:#1B3A5C; --is:#E8F4FB; --papir:#F2EFE7; --kort:#fff;
+    --blekk:#1F1E1A; --dempa:#6E695E; --linje:#E4DECF; --gul:#FFC21A; --raud:#D8402F; --gron:#2F8F5B;
+    --r:18px; --skugge:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;background:var(--natt);color:var(--blekk);-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer}
+  h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;margin:0}
+
+  /* ---------- OPPSETT ---------- */
+  #oppsett{min-height:100%;background:
+      radial-gradient(1200px 500px at 50% -120px,#2C5C8A 0%,transparent 70%),
+      linear-gradient(#13283F,#1B3A5C 60%,#24507A);
+    padding:24px 18px 60px;position:relative;overflow:hidden}
+  .sno{position:absolute;inset:0;pointer-events:none}
+  .topp{max-width:1080px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:2}
+  .tilbake{color:#cfe3f3;text-decoration:none;font-size:15px}
+  .tilbake:hover{color:#fff}
+  .hero{max-width:1080px;margin:0 auto 22px;display:flex;align-items:center;gap:20px;color:#fff;position:relative;z-index:2}
+  .hero img{width:118px;height:118px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));animation:dupp 2.6s ease-in-out infinite}
+  @keyframes dupp{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+  .hero h1{font-size:clamp(40px,7vw,72px);line-height:.95;font-weight:800}
+  .hero p{margin:8px 0 0;color:#cfe3f3;font-size:clamp(15px,2.2vw,19px);max-width:56ch}
+  .rutenett{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr;gap:18px;position:relative;z-index:2}
+  @media (max-width:860px){.rutenett{grid-template-columns:1fr}}
+  .kort{background:var(--kort);border-radius:var(--r);box-shadow:var(--skugge);padding:20px}
+  .kort h2{font-size:22px;margin-bottom:4px}
+  .liten{color:var(--dempa);font-size:14px;margin:0 0 14px}
+  .leggtil{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .leggtil input[type=text]{flex:1 1 200px;font:inherit;font-size:17px;padding:11px 14px;border:2px solid var(--linje);border-radius:12px}
+  .leggtil input[type=number]{width:84px;font:inherit;font-size:17px;padding:11px 10px;border:2px solid var(--linje);border-radius:12px;text-align:center}
+  .leggtil input:focus{outline:none;border-color:var(--natt2)}
+  .knapp{border:0;border-radius:999px;padding:11px 18px;font-weight:700;font-size:16px;background:var(--natt2);color:#fff;display:inline-flex;align-items:center;gap:8px}
+  .knapp:hover{filter:brightness(1.12)}
+  .knapp.lys{background:#EDF2F6;color:var(--natt)}
+  .knapp.gul{background:var(--gul);color:#2a1e00}
+  .knapp:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .stor{font-size:22px;padding:16px 30px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800}
+  #liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:min(58vh,620px);overflow:auto}
+  #liste li{display:grid;grid-template-columns:52px 1fr auto 70px 34px;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--linje);border-radius:14px;background:#FCFBF8}
+  .andeknapp{width:52px;height:52px;border-radius:12px;border:2px dashed transparent;background:#E8F4FB;padding:2px}
+  .andeknapp:hover{border-color:var(--natt2)}
+  .andeknapp img{width:100%;height:100%;object-fit:contain}
+  .navnfelt{font:inherit;font-size:17px;font-weight:700;border:0;background:transparent;padding:6px;border-radius:8px;min-width:0}
+  .navnfelt:focus{outline:2px solid var(--natt2);background:#fff}
+  .andenavn{display:block;font-size:12px;color:var(--dempa);padding-left:6px}
+  .lodd{display:flex;align-items:center;gap:4px}
+  .lodd button{width:30px;height:30px;border-radius:50%;border:0;background:#EDF2F6;font-size:18px;font-weight:700;color:var(--natt)}
+  .lodd span{min-width:26px;text-align:center;font-weight:700;font-size:18px}
+  .sjanse{font-variant-numeric:tabular-nums;text-align:right;font-weight:700;color:var(--natt2)}
+  .fjern{border:0;background:transparent;font-size:20px;color:#aaa;border-radius:8px}
+  .fjern:hover{color:var(--raud);background:#fbeaea}
+  .tom{color:var(--dempa);text-align:center;padding:30px 10px;border:2px dashed var(--linje);border-radius:14px}
+  .sum{display:flex;justify-content:space-between;margin-top:12px;color:var(--dempa);font-size:15px}
+  textarea{width:100%;min-height:110px;font:inherit;font-size:15px;padding:10px 12px;border:2px solid var(--linje);border-radius:12px;resize:vertical}
+  details summary{cursor:pointer;font-weight:700;color:var(--natt2);margin:6px 0}
+  .startboks{text-align:center}
+  .startboks .knapp{width:100%;justify-content:center}
+  .valg{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+  .valg label{display:flex;align-items:center;gap:10px;font-size:15px}
+  .valg input{width:20px;height:20px;accent-color:var(--natt2)}
+  .rettferdig{background:#F4F8EE;border:1px solid #DCE9CF;color:#33502a;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;margin-top:14px;text-align:left}
+
+  /* velg and */
+  dialog{border:0;border-radius:22px;padding:20px;max-width:760px;width:92vw;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+  dialog::backdrop{background:rgba(10,20,35,.6)}
+  .andegalleri{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px;max-height:60vh;overflow:auto}
+  .andegalleri button{border:2px solid var(--linje);border-radius:14px;background:#F7FBFE;padding:6px 4px 4px;font-size:12px;color:var(--blekk)}
+  .andegalleri button img{width:100%;aspect-ratio:1;object-fit:contain}
+  .andegalleri button.opptatt{opacity:.55}
+  .andegalleri button.valgt{border-color:var(--gul);background:#FFF6D9}
+  .andegalleri button:hover{border-color:var(--natt2)}
+
+  /* ---------- LØP ---------- */
+  #lop{position:fixed;inset:0;display:none;background:#0d1b2a}
+  #lop canvas{width:100%;height:100%;display:block}
+  body.lopmodus #lop{display:block}
+  body.lopmodus #oppsett{display:none}
+  .lopknapper{position:absolute;top:12px;left:12px;display:flex;gap:8px;z-index:5}
+  .lopknapper button{border:0;border-radius:999px;background:rgba(255,255,255,.85);padding:8px 14px;font-weight:700;font-size:14px}
+
+  /* ---------- RESULTAT ---------- */
+  #resultat{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:6;
+    background:radial-gradient(circle at 50% 40%,rgba(19,40,63,.55),rgba(8,16,28,.88))}
+  #resultat.vis{display:flex;animation:inn .6s ease both}
+  @keyframes inn{from{opacity:0}to{opacity:1}}
+  .pallboks{text-align:center;color:#fff;width:min(980px,94vw)}
+  .pallboks h2{font-size:clamp(32px,5vw,56px);margin-bottom:6px}
+  .pallboks .under{color:#cfe3f3;margin:0 0 20px;font-size:18px}
+  .pall{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:14px}
+  .plass{display:flex;flex-direction:column;align-items:center;animation:opp .8s cubic-bezier(.2,1.4,.4,1) both}
+  .plass:nth-child(1){animation-delay:.5s}.plass:nth-child(2){animation-delay:1.1s}.plass:nth-child(3){animation-delay:.2s}
+  @keyframes opp{from{opacity:0;transform:translateY(60px) scale(.8)}to{opacity:1;transform:none}}
+  .plass img{width:clamp(90px,14vw,170px);filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
+  .plass .navn{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(20px,3vw,34px);margin-top:4px;line-height:1.1}
+  .plass .anda{color:#cfe3f3;font-size:15px}
+  .kloss{width:100%;border-radius:14px 14px 0 0;margin-top:10px;display:flex;align-items:flex-start;justify-content:center;
+    font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:44px;padding-top:10px;color:rgba(0,0,0,.55)}
+  .p1 .kloss{height:150px;background:linear-gradient(#FFE066,#E9B500)}
+  .p2 .kloss{height:110px;background:linear-gradient(#EEF1F4,#B9C2CB)}
+  .p3 .kloss{height:80px;background:linear-gradient(#F2B98A,#C9814B)}
+  .resknapper{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .resten{color:#cfe3f3;font-size:14px;margin-top:14px;max-height:66px;overflow:auto}
+</style>
+</head>
+<body>
+
+<!-- ================= OPPSETT ================= -->
+<section id="oppsett">
+  <canvas class="sno" id="snoOppsett"></canvas>
+  <div class="topp">
+    <a class="tilbake" href="../../index.html?vis=verktoy">← Mykje Ting</a>
+    <button class="knapp lys" id="lydKnapp" type="button">🔊 Lyd på</button>
+  </div>
+
+  <div class="hero">
+    <img src="ender/and01.webp" alt="">
+    <div>
+      <h1>Andeløpet</h1>
+      <p>Hver deltaker får sin egen badeand. Jo flere lodd, jo større vinnersjanse. Så er det bare å heie dem gjennom elva.</p>
+    </div>
+  </div>
+
+  <div class="rutenett">
+    <div class="kort">
+      <h2>Deltakere</h2>
+      <p class="liten">Skriv navn og antall lodd. Trykk på anda for å bytte. Maks 30 deltakere, én and hver.</p>
+      <form class="leggtil" id="leggtilSkjema" autocomplete="off">
+        <input type="text" id="nyttNavn" placeholder="Navn" maxlength="28" aria-label="Navn">
+        <input type="number" id="nyeLodd" value="1" min="1" max="999" aria-label="Antall lodd">
+        <button class="knapp" type="submit">＋ Legg til</button>
+      </form>
+      <ul id="liste"></ul>
+      <div class="sum"><span id="sumDeltakere">0 deltakere</span><span id="sumLodd">0 lodd</span></div>
+      <details>
+        <summary>Lim inn en hel liste</summary>
+        <p class="liten">Ett navn per linje, gjerne med antall lodd bak: <em>Kari 3</em> eller <em>Ola Nordmann, 5</em>. Uten tall blir det 1 lodd.</p>
+        <textarea id="limInn" placeholder="Kari 3&#10;Ola 1&#10;Rektor 10"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button class="knapp" type="button" id="limKnapp">Legg til listen</button>
+          <button class="knapp lys" type="button" id="tomKnapp">Tøm alle deltakere</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="kort startboks">
+      <h2>Klar til start?</h2>
+      <div class="valg">
+        <label><input type="checkbox" id="valgPall" checked> Trekk 1., 2. og 3. plass</label>
+        <label><input type="checkbox" id="valgKommentar" checked> Vis kommentatoren</label>
+      </div>
+      <button class="knapp gul stor" id="startKnapp" type="button" disabled>🦆 Start løpet!</button>
+      <p class="liten" style="margin-top:10px" id="startHint">Legg til minst 2 deltakere.</p>
+      <div class="rettferdig">
+        <strong>Så rettferdig er det:</strong> Vinnerne trekkes med vektet loddtrekning i det øyeblikket du trykker start. Hvert lodd er like mye verdt. Først trekkes 1. plass blant alle loddene, så 2. plass blant de som er igjen, og så 3. plass. Løpet viser bare trekningen, hindrene i elva endrer ingenting.
+      </div>
+    </div>
+  </div>
+
+  <dialog id="velgAnd">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h2 id="velgTittel">Velg and</h2>
+      <button class="knapp lys" type="button" id="lukkVelg">Lukk</button>
+    </div>
+    <p class="liten" style="margin:6px 0 0">Velger du en and som er tatt, bytter dere.</p>
+    <div class="andegalleri" id="galleri"></div>
+  </dialog>
+</section>
+
+<!-- ================= LØP ================= -->
+<section id="lop">
+  <canvas id="lerret"></canvas>
+  <div class="lopknapper">
+    <button type="button" id="avbryt">✕ Avbryt</button>
+    <button type="button" id="fullskjerm">⛶ Fullskjerm</button>
+    <button type="button" id="lydKnapp2">🔊</button>
+  </div>
+  <div id="resultat">
+    <div class="pallboks">
+      <h2 id="resTittel">Vi har en vinner!</h2>
+      <p class="under" id="resUnder"></p>
+      <div class="pall" id="pall"></div>
+      <div class="resten" id="resten"></div>
+      <div class="resknapper">
+        <button class="knapp gul" type="button" id="igjenUten">🦆 Nytt løp uten vinnerne</button>
+        <button class="knapp lys" type="button" id="igjenSamme">Nytt løp med alle</button>
+        <button class="knapp lys" type="button" id="tilOppsett">Tilbake til deltakerne</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+"use strict";
+/* =========================================================
+   ANDELØPET – Mykje Ting
+   - Vinnerne trekkes FØRST (vektet etter lodd, kryptografisk tilfeldig).
+   - Etterpå lages et «manus» for løpet der hver and får en fast måltid,
+     slik at rekkefølgen over mållinja alltid blir den som ble trukket.
+   ========================================================= */
+
+const ENDER = [
+  ["Nisse-anda","#F6C21B"],["Viking-anda","#F2C230"],["Pirat-anda","#2B2B2B"],["Astronaut-anda","#F1F1F1"],
+  ["Rektor-anda","#6FB7E8"],["Kaffe-anda","#7A4A2A"],["Gymlærer-anda","#4CAF50"],["Disco-anda","#F25CA2"],
+  ["Kokke-anda","#FAFAFA"],["Superhelt-anda","#E0372B"],["Reinsdyr-anda","#B07A4A"],["Snømann-anda","#FFFFFF"],
+  ["Konge-anda","#E3B23C"],["Cowboy-anda","#F08A24"],["Dykker-anda","#1FA5A0"],["Rocke-anda","#222222"],
+  ["Engle-anda","#FBF7EE"],["Julegave-anda","#D62F2F"],["Pepperkake-anda","#B4703A"],["Lucia-anda","#FFFFFF"],
+  ["Brannmann-anda","#D93A2B"],["Professor-anda","#8A55C9"],["Ninja-anda","#4A4D52"],["Hawaii-anda","#F6C21B"],
+  ["Lusekofte-anda","#24427A"],["Mandags-anda","#B9A6E6"],["Detektiv-anda","#D9C7A3"],["Prinsesse-anda","#F7B7CF"],
+  ["Slalåm-anda","#9BD43A"],["Robot-anda","#B8C2CC"]
+];
+const andeBilde = i => `ender/and${String(i+1).padStart(2,"0")}.webp`;
+const LAGRING = "andelop-v1";
+const $ = s => document.querySelector(s);
+
+/* ---------- tilfeldighet (kryptografisk) ---------- */
+function tilfeldig(){
+  try{ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }
+  catch(e){ return Math.random(); }
+}
+const mellom=(a,b)=>a+(b-a)*tilfeldig();
+function stokk(arr){ for(let i=arr.length-1;i>0;i--){const j=Math.floor(tilfeldig()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+
+/* ---------- tilstand ---------- */
+let deltakere=[];   // {id, navn, lodd, and}
+let lydPa=true;
+let nesteId=1;
+
+function lagre(){ try{ localStorage.setItem(LAGRING, JSON.stringify({deltakere,lydPa,pall:$("#valgPall").checked,kom:$("#valgKommentar").checked})); }catch(e){} }
+function hent(){
+  try{
+    const d=JSON.parse(localStorage.getItem(LAGRING)||"null");
+    if(d){ deltakere=(d.deltakere||[]).slice(0,30); lydPa=d.lydPa!==false;
+      if(d.pall===false) $("#valgPall").checked=false;
+      if(d.kom===false) $("#valgKommentar").checked=false;
+      nesteId=deltakere.reduce((m,p)=>Math.max(m,p.id),0)+1; }
+  }catch(e){}
+}
+
+function ledigAnd(){
+  const brukt=new Set(deltakere.map(p=>p.and));
+  const ledige=[...Array(30).keys()].filter(i=>!brukt.has(i));
+  return ledige.length? ledige[Math.floor(tilfeldig()*ledige.length)] : -1;
+}
+
+function leggTil(navn,lodd){
+  navn=(navn||"").trim().slice(0,28);
+  if(!navn) return false;
+  if(deltakere.length>=30){ alertMelding("Maks 30 deltakere – det er bare 30 ender i elva."); return false; }
+  lodd=Math.max(1,Math.min(999,parseInt(lodd)||1));
+  deltakere.push({id:nesteId++,navn,lodd,and:ledigAnd()});
+  return true;
+}
+function alertMelding(t){ $("#startHint").textContent=t; $("#startHint").style.color="#D8402F"; setTimeout(()=>{$("#startHint").style.color="";visListe();},3500); }
+
+/* ---------- tegn listen ---------- */
+function visListe(){
+  const ul=$("#liste"); ul.innerHTML="";
+  const sum=deltakere.reduce((s,p)=>s+p.lodd,0);
+  if(!deltakere.length){ ul.innerHTML='<li class="tom" style="display:block">Ingen deltakere ennå. Skriv inn det første navnet over.</li>'; }
+  deltakere.forEach(p=>{
+    const li=document.createElement("li");
+    const pst=sum? (p.lodd/sum*100):0;
+    li.innerHTML=`
+      <button class="andeknapp" type="button" title="Bytt and"><img src="${andeBilde(p.and)}" alt="${ENDER[p.and][0]}"></button>
+      <div><input class="navnfelt" value="${esc(p.navn)}" maxlength="28" aria-label="Navn"><span class="andenavn">${ENDER[p.and][0]}</span></div>
+      <div class="lodd"><button type="button" data-d="-1" aria-label="Færre lodd">−</button><span>${p.lodd}</span><button type="button" data-d="1" aria-label="Flere lodd">+</button></div>
+      <div class="sjanse" title="Vinnersjanse">${pst.toFixed(pst<10?1:0)} %</div>
+      <button class="fjern" type="button" aria-label="Fjern">✕</button>`;
+    li.querySelector(".andeknapp").onclick=()=>aapneVelger(p.id);
+    li.querySelector(".navnfelt").onchange=e=>{ p.navn=e.target.value.trim()||p.navn; lagre(); };
+    li.querySelectorAll(".lodd button").forEach(b=>b.onclick=()=>{ p.lodd=Math.max(1,Math.min(999,p.lodd+(+b.dataset.d))); lagre(); visListe(); });
+    li.querySelector(".lodd span").ondblclick=()=>{ const n=parseInt(prompt("Antall lodd for "+p.navn,p.lodd)); if(n>0){p.lodd=Math.min(999,n);lagre();visListe();} };
+    li.querySelector(".fjern").onclick=()=>{ deltakere=deltakere.filter(x=>x!==p); lagre(); visListe(); };
+    ul.appendChild(li);
+  });
+  $("#sumDeltakere").textContent=`${deltakere.length} deltaker${deltakere.length===1?"":"e"}`;
+  $("#sumLodd").textContent=`${sum} lodd totalt`;
+  const nok=deltakere.length>=2;
+  $("#startKnapp").disabled=!nok;
+  $("#startHint").textContent= nok? `${deltakere.length} ender på startstreken.` : "Legg til minst 2 deltakere.";
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- velg and ---------- */
+let velgFor=null;
+function aapneVelger(id){
+  velgFor=deltakere.find(p=>p.id===id); if(!velgFor) return;
+  $("#velgTittel").textContent="Velg and for "+velgFor.navn;
+  const g=$("#galleri"); g.innerHTML="";
+  ENDER.forEach((e,i)=>{
+    const eier=deltakere.find(p=>p.and===i);
+    const b=document.createElement("button"); b.type="button";
+    if(eier && eier!==velgFor) b.classList.add("opptatt");
+    if(eier===velgFor) b.classList.add("valgt");
+    b.innerHTML=`<img src="${andeBilde(i)}" alt=""><div>${e[0]}</div>${eier&&eier!==velgFor?`<div style="color:#888">(${esc(eier.navn)})</div>`:""}`;
+    b.onclick=()=>{ if(eier&&eier!==velgFor){ eier.and=velgFor.and; } velgFor.and=i; lagre(); visListe(); $("#velgAnd").close(); };
+    g.appendChild(b);
+  });
+  $("#velgAnd").showModal();
+}
+$("#lukkVelg").onclick=()=>$("#velgAnd").close();
+
+/* ---------- skjema ---------- */
+$("#leggtilSkjema").onsubmit=e=>{
+  e.preventDefault();
+  if(leggTil($("#nyttNavn").value,$("#nyeLodd").value)){ $("#nyttNavn").value=""; $("#nyeLodd").value=1; lagre(); visListe(); }
+  $("#nyttNavn").focus();
+};
+$("#limKnapp").onclick=()=>{
+  const linjer=$("#limInn").value.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  for(const l of linjer){
+    const m=l.match(/^(.*?)[\s,;:\t-]+(\d+)\s*(lodd)?$/i);
+    if(m && m[1].trim()) leggTil(m[1],m[2]); else leggTil(l,1);
+  }
+  $("#limInn").value=""; lagre(); visListe();
+};
+$("#tomKnapp").onclick=()=>{ if(deltakere.length && confirm("Fjerne alle deltakerne?")){ deltakere=[]; lagre(); visListe(); } };
+["#valgPall","#valgKommentar"].forEach(s=>$(s).onchange=lagre);
+
+function oppdaterLydKnapp(){ $("#lydKnapp").textContent=lydPa?"🔊 Lyd på":"🔈 Lyd av"; $("#lydKnapp2").textContent=lydPa?"🔊":"🔈"; }
+$("#lydKnapp").onclick=$("#lydKnapp2").onclick=()=>{ lydPa=!lydPa; oppdaterLydKnapp(); lagre(); if(lydPa) lyd.init(); };
+
+/* =========================================================
+   LYD (lages i nettleseren, ingen lydfiler)
+   ========================================================= */
+const lyd={
+  ctx:null,
+  init(){ if(!this.ctx){ try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(this.ctx&&this.ctx.state==="suspended") this.ctx.resume(); },
+  tone(f1,f2,dur,type="square",vol=.08,start=0){
+    if(!lydPa||!this.ctx) return; const c=this.ctx,t=c.currentTime+start;
+    const o=c.createOscillator(),g=c.createGain(); o.type=type;
+    o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+dur);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.02);
+  },
+  kvakk(start=0,h=1){ this.tone(520*h,260*h,.13,"sawtooth",.07,start); this.tone(540*h,300*h,.11,"square",.04,start+.12); },
+  plask(){ if(!lydPa||!this.ctx) return; const c=this.ctx,len=c.sampleRate*.35,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+    const s=c.createBufferSource(); s.buffer=buf; const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=900;
+    const g=c.createGain(); g.gain.value=.35; s.connect(f).connect(g).connect(c.destination); s.start(); },
+  pip(f=660){ this.tone(f,f,.18,"sine",.12); },
+  fanfare(){ [523,659,784,1047,784,1047].forEach((f,i)=>this.tone(f,f,i===5?.6:.16,"triangle",.11,i*.16)); }
+};
+
+/* =========================================================
+   BILDER
+   ========================================================= */
+const bilder={ender:[],hinder:{},bakgrunn:null};
+function lastBilde(src){ return new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=src; }); }
+async function lastAlt(){
+  const p=[];
+  ENDER.forEach((_,i)=>p.push(lastBilde(andeBilde(i)).then(im=>bilder.ender[i]=im)));
+  ["stein","stokk","frosk","maake","bever","virvel","flagg","isflak"].forEach(n=>p.push(lastBilde(`hinder/${n}.webp`).then(im=>bilder.hinder[n]=im)));
+  p.push(lastBilde("bakgrunn.webp").then(im=>bilder.bakgrunn=im));
+  await Promise.all(p);
+}
+const lastet=lastAlt();
+
+/* =========================================================
+   TREKNING
+   ========================================================= */
+function trekk(personer, antall){
+  // vektet trekning uten tilbakelegging
+  let pott=personer.slice(), ut=[];
+  while(ut.length<antall && pott.length){
+    const sum=pott.reduce((s,p)=>s+p.lodd,0);
+    let r=tilfeldig()*sum, valgt=pott[pott.length-1];
+    for(const p of pott){ r-=p.lodd; if(r<0){ valgt=p; break; } }
+    ut.push(valgt); pott=pott.filter(p=>p!==valgt);
+  }
+  return ut;
+}
+
+/* =========================================================
+   LØPSMANUS
+   Hver and får en måltid. Farten varierer og hendelser legges inn,
+   men posisjonen skaleres slik at anda når mål nøyaktig på sin tid.
+   ========================================================= */
+const DT=1/30;
+const HENDELSER={
+  virvel:{fart:.08, varighet:[1.6,2.4], tekst:["{a} havnet i en virvel og snurrer rundt!","{a} går i ring. Det skjer med de beste.","Virvel! {a} har mistet retningssansen."]},
+  frosk:{fart:.35, varighet:[1.8,2.6], tekst:["En frosk har tatt haiken på {a}!","{a} har fått en blindpassasjer.","Frosken liker {a}. Det gjør ikke farten."]},
+  maake:{fart:2.6, varighet:[1.4,2.0], tekst:["En måke løfter {a} et godt stykke framover!","Luftbåren {a}! Er det lov? Ja, i elva er alt lov.","{a} har ordnet seg flyskyss."]},
+  stein:{fart:.05, varighet:[.6,.9], tekst:["Bom! {a} traff en stein.","{a} fant den eneste steinen i elva.","Au. {a} og steinen møttes."]},
+  stokk:{fart:.3, varighet:[1.4,2.0], tekst:["{a} sitter fast bak en tømmerstokk.","{a} prøver å dytte en stokk. Stokken vinner.","Stokk i veien for {a}!"]},
+  bever:{fart:.04, varighet:[1.8,2.4], tekst:["En bever har bygd demning foran {a}!","{a} står i kø ved beverdemningen.","Beveren har stengt veien for {a}. Typisk."]},
+  strom:{fart:2.1, varighet:[1.6,2.4], tekst:["{a} fant strømmen og suser av gårde!","Turbo! {a} rir på en strømvirvel.","{a} har oppdaget hurtigfila."]},
+  isflak:{fart:1.9, varighet:[1.8,2.6], tekst:["{a} surfer på et isflak!","{a} har funnet et isflak og tar en julesurf.","Isflak-ekspressen med {a} om bord!"]}
+};
+const MOTGANG=["virvel","frosk","stein","stokk","bever"], MEDGANG=["maake","strom","isflak"];
+
+function lagManus(deltakereLop, rekkefolge, T){
+  // rekkefolge: hele lista i målrekkefølge (indeks 0 = vinner)
+  const n=rekkefolge.length;
+  const maltid=new Map();
+  rekkefolge.forEach((p,i)=>{
+    let t;
+    if(i===0) t=T;
+    else if(i<3) t=maltid.get(rekkefolge[i-1].id)+mellom(.45,1.0);
+    else t=T+1.9+ (i-3)/Math.max(1,n-3)*mellom(3.5,5) + mellom(0,.6);
+    maltid.set(p.id,t);
+  });
+  // en «falsk favoritt» som leder lenge og så får trøbbel
+  const kandidater=rekkefolge.slice(3);
+  const falsk= kandidater.length? kandidater[Math.floor(tilfeldig()*Math.min(kandidater.length,6))] : null;
+
+  return deltakereLop.map(p=>{
+    const D=maltid.get(p.id), steg=Math.ceil((D+20)/DT);
+    const fart=new Float32Array(steg), plass=rekkefolge.indexOf(p);
+    const f1=mellom(.15,.35), f2=mellom(.4,.9), f3=mellom(1,2), a1=mellom(0,6.28), a2=mellom(0,6.28), a3=mellom(0,6.28);
+    const k1=mellom(.12,.22), k2=mellom(.06,.14), k3=mellom(.03,.08);
+    const hendelser=[];
+    const leggInn=(navn,u)=>{ const h=HENDELSER[navn]; hendelser.push({navn,t:u*D,dur:mellom(...h.varighet),fart:h.fart}); };
+
+    // hvem får hva
+    if(plass===0){ leggInn(MOTGANG[Math.floor(tilfeldig()*MOTGANG.length)],mellom(.32,.55)); leggInn(MEDGANG[Math.floor(tilfeldig()*MEDGANG.length)],mellom(.68,.84)); }
+    else if(plass<3){ if(tilfeldig()<.8) leggInn(MOTGANG[Math.floor(tilfeldig()*MOTGANG.length)],mellom(.25,.7)); if(tilfeldig()<.6) leggInn(MEDGANG[Math.floor(tilfeldig()*MEDGANG.length)],mellom(.55,.85)); }
+    else if(p===falsk){ leggInn("strom",mellom(.12,.22)); leggInn(["bever","virvel"][Math.floor(tilfeldig()*2)],mellom(.62,.72)); }
+    else { const ant=Math.floor(mellom(0,2.6)); for(let i=0;i<ant;i++){ const alle=[...MOTGANG,...MEDGANG]; leggInn(alle[Math.floor(tilfeldig()*alle.length)],mellom(.1,.85)); } }
+    // ikke overlappende hendelser
+    hendelser.sort((a,b)=>a.t-b.t);
+    for(let i=1;i<hendelser.length;i++) if(hendelser[i].t<hendelser[i-1].t+hendelser[i-1].dur+.6) hendelser[i].t=hendelser[i-1].t+hendelser[i-1].dur+.6;
+
+    for(let k=0;k<steg;k++){
+      const t=k*DT;
+      let v=1+k1*Math.sin(t*f1+a1)+k2*Math.sin(t*f2+a2)+k3*Math.sin(t*f3+a3);
+      if(p===falsk && t<D*.6) v*=1.22;            // falsk favoritt: sterk start
+      if(plass===0 && t>D*.86) v*=1.25;            // vinneren: sterk avslutning
+      if(plass>0 && plass<3 && t>D*.88) v*=1.18;   // tett spurt
+      for(const h of hendelser){
+        if(t>=h.t && t<h.t+h.dur){ const x=(t-h.t)/h.dur, myk=Math.sin(Math.PI*Math.min(1,x*1.4)); v*= 1+(h.fart-1)*Math.max(.25,myk); }
+      }
+      fart[k]=Math.max(.03,v);
+    }
+    // akkumuler og skaler så anda er i mål nøyaktig ved tid D
+    const pos=new Float32Array(steg); let s=0;
+    for(let k=0;k<steg;k++){ pos[k]=s; s+=fart[k]*DT; }
+    const kD=D/DT, i0=Math.floor(kD), fr=kD-i0;
+    const vedMal=pos[i0]+(pos[Math.min(steg-1,i0+1)]-pos[i0])*fr;
+    const skala=1/vedMal;
+    for(let k=0;k<steg;k++){ pos[k]*=skala; if(k*DT>D) pos[k]=1+(pos[k]-1)*.55; }
+    return {p, D, pos, hendelser, plass, falsk:p===falsk};
+  });
+}
+function posVed(m,t){ const kf=Math.max(0,t)/DT, i=Math.floor(kf); if(i>=m.pos.length-1) return m.pos[m.pos.length-1]; return m.pos[i]+(m.pos[i+1]-m.pos[i])*(kf-i); }
+
+/* =========================================================
+   SELVE LØPET (canvas)
+   ========================================================= */
+const lerret=$("#lerret"), g=lerret.getContext("2d");
+let W=0,H=0,DPR=1;
+function tilpass(){ DPR=Math.min(2,window.devicePixelRatio||1); W=lerret.clientWidth; H=lerret.clientHeight; lerret.width=W*DPR; lerret.height=H*DPR; g.setTransform(DPR,0,0,DPR,0,0); }
+window.addEventListener("resize",()=>{ if(document.body.classList.contains("lopmodus")) tilpass(); });
+
+// elvebåndet (andel av høyden) – passer bakgrunnsbildet
+const ELV={topp:.43, bunn:.82};
+const T_VINNER=46;          // sekunder til vinneren er i mål (spilltid)
+let lop=null;
+
+function nyttLop(personer){
+  const pall=$("#valgPall").checked?3:1;
+  const vinnere=trekk(personer, Math.min(pall,personer.length));   // <- selve trekningen
+  const resten=stokk(personer.filter(p=>!vinnere.includes(p)));
+  const rekkefolge=[...vinnere,...resten];
+  const manus=lagManus(personer, rekkefolge, T_VINNER);
+  // baner: spre endene i dybden
+  const baner=stokk([...manus.keys()]);
+  manus.forEach((m,i)=>{ m.bane=(baner[i]+.5)/manus.length; m.fase=mellom(0,6.28); m.forrigeHendelse=-1; });
+  lop={personer, vinnere, rekkefolge, manus, t:-3.6, ekteStart:performance.now(), sakte:1,
+       meldinger:[], sisteMelding:-99, leder:null, kamera:0, ferdig:false, partikler:[], snoflak:lagSno(140),
+       pynt:lagPynt(), kommentar:$("#valgKommentar").checked, nedtelling:4, maltid:new Map(manus.map(m=>[m.p.id,m.D]))};
+}
+function lagSno(n){ return Array.from({length:n},()=>({x:Math.random(),y:Math.random(),r:mellom(1,3.2),v:mellom(.02,.06),d:mellom(0,6.28)})); }
+function lagPynt(){
+  // pynt langs elvebreddene (ikke i banene)
+  const a=[]; for(let x=.3;x<1.15;x+=mellom(.05,.12)){ a.push({x, side:tilfeldig()<.5?0:1, type:tilfeldig()<.65?"stein":"stokk", s:mellom(.6,1)}); } return a;
+}
+
+function melding(tekst,viktig=false){
+  if(!lop||!lop.kommentar) return;
+  const naa=lop.t;
+  if(!viktig && naa-lop.sisteMelding<2.2) return;
+  lop.sisteMelding=naa;
+  lop.meldinger.unshift({tekst,t:naa}); lop.meldinger.length=Math.min(lop.meldinger.length,3);
+}
+const navnPa=m=>`${ENDER[m.p.and][0]} (${m.p.navn})`;
+
+let forrigeRamme=0;
+const TESTFART=Math.min(8,Math.max(1,parseFloat(new URLSearchParams(location.search).get('fart'))||1));
+function ramme(naa){
+  if(!lop) return;
+  const dtEkte=Math.min(.05,(naa-forrigeRamme)/1000||0)*TESTFART; forrigeRamme=naa;
+
+  // sakte film rett før vinneren er i mål
+  const malT=T_VINNER, sisteMalT=lop.maltid.get(lop.rekkefolge[Math.min(lop.vinnere.length,lop.rekkefolge.length)-1].id);
+  let maalSakte = (lop.t>malT-2.6 && lop.t<sisteMalT+.4)? .38 : 1;
+  lop.sakte+= (maalSakte-lop.sakte)*Math.min(1,dtEkte*4);
+  const tidFor=lop.t;
+  lop.t+=dtEkte*(lop.t<0?1:lop.sakte);
+
+  // nedtelling
+  if(lop.t<0){ const n=Math.ceil(-lop.t*1.0/1.2); if(n!==lop.nedtelling && n<=3){ lop.nedtelling=n; lyd.pip(520); } }
+  if(tidFor<0 && lop.t>=0){ lyd.pip(880); lyd.plask(); lyd.kvakk(.15); melding("PLASK! Endene er sluppet ut i elva!",true); }
+
+  const tt=Math.max(0,lop.t);
+  // posisjoner
+  const L=H*15;                 // elvas lengde i piksler
+  lop.manus.forEach(m=>{ m.x=posVed(m,tt)*L; });
+
+  // hendelser -> kommentator + lyd
+  lop.manus.forEach(m=>{
+    m.hendelser.forEach((h,i)=>{
+      if(i>m.forrigeHendelse && tt>=h.t){
+        m.forrigeHendelse=i;
+        h.x0=m.x;                       // hvor i elva det skjedde (for hinder som står stille)
+        const tekster=HENDELSER[h.navn].tekst;
+        const viktig= m.plass<3 || m.falsk;
+        melding(tekster[Math.floor(tilfeldig()*tekster.length)].replace("{a}",navnPa(m)), viktig);
+        if(viktig){ if(h.navn==="maake"||h.navn==="frosk") lyd.kvakk(0,1.2); else if(h.navn==="stein") lyd.tone(160,60,.15,"sine",.2); else lyd.plask(); }
+      }
+    });
+  });
+  // leder
+  if(lop.t>3){
+    const ledende=lop.manus.reduce((a,b)=>b.x>a.x?b:a);
+    if(ledende!==lop.leder && ledende.x<L){ if(lop.leder) melding(`Ny leder: ${navnPa(ledende)}!`); lop.leder=ledende; }
+  }
+  // mål
+  lop.manus.forEach(m=>{
+    if(!m.iMal && tt>=m.D){ m.iMal=true;
+      if(m.plass<lop.vinnere.length){ const ord=["VINNER","2. plass","3. plass"][m.plass]; melding(`${ord}: ${navnPa(m)}!`,true); if(m.plass===0){ lyd.fanfare(); konfetti(); } else lyd.kvakk(0,1.3); }
+    }
+  });
+  if(!lop.ferdig && tt>sisteMalT+2.2){ lop.ferdig=true; visResultat(); }
+
+  // kamera følger lederen, men holder pallplassene i bildet mot slutten
+  // kamera: følg hovedfeltet (snittet av de 6 første), men hold lederen i bildet
+  const xs=lop.manus.map(m=>m.x).sort((a,b)=>b-a);
+  const ledX=xs[0], topp=xs.slice(0,Math.min(6,xs.length)), snitt=topp.reduce((s,x)=>s+x,0)/topp.length;
+  let onsket=snitt - W*.55;
+  onsket=Math.max(onsket, Math.min(ledX,L+W*.1) - W*.86);
+  onsket=Math.min(onsket, L - W*.62);   // stopp med mållinja godt synlig
+  lop.kamera+= (onsket-lop.kamera)*Math.min(1,dtEkte*3);
+  if(lop.t<0) lop.kamera=-W*.18;
+
+  tegn(L, dtEkte);
+  requestAnimationFrame(ramme);
+}
+
+/* ---------- tegning ---------- */
+function tegnBakgrunn(kam){
+  const bg=bilder.bakgrunn;
+  if(bg){
+    const s=H/bg.height, bw=bg.width*s;
+    // annenhver flis speilvendt, så skjøtene ikke synes
+    const flis=Math.floor(kam/bw); let x=-(kam-flis*bw);
+    for(let k=flis;x<W;k++,x+=bw){
+      if(k%2===0) g.drawImage(bg,x,0,bw+1,H);
+      else { g.save(); g.translate(x+bw,0); g.scale(-1,1); g.drawImage(bg,0,0,bw+1,H); g.restore(); }
+    }
+  } else {
+    // reserve-bakgrunn tegnet i kode
+    const himmel=g.createLinearGradient(0,0,0,H*ELV.topp); himmel.addColorStop(0,"#1E3E66"); himmel.addColorStop(1,"#6E9CC4");
+    g.fillStyle=himmel; g.fillRect(0,0,W,H*ELV.topp);
+    g.fillStyle="#EAF3F9"; g.fillRect(0,H*(ELV.topp-.06),W,H*.06);
+    const elv=g.createLinearGradient(0,H*ELV.topp,0,H*ELV.bunn); elv.addColorStop(0,"#2E8FB0"); elv.addColorStop(1,"#4DB6CF");
+    g.fillStyle=elv; g.fillRect(0,H*ELV.topp,W,H*(ELV.bunn-ELV.topp));
+    g.fillStyle="#F4F9FC"; g.fillRect(0,H*ELV.bunn,W,H);
+    // trær
+    for(let i=-1;i<W/120+2;i++){ const x=i*120-((kam*.5)%120); g.fillStyle="#1F5A3F"; g.beginPath(); g.moveTo(x,H*(ELV.topp-.05)); g.lineTo(x+30,H*(ELV.topp-.2)); g.lineTo(x+60,H*(ELV.topp-.05)); g.fill(); }
+  }
+  // bølgestriper
+  g.save(); g.globalAlpha=.18; g.strokeStyle="#fff"; g.lineWidth=2;
+  for(let r=0;r<7;r++){
+    const y=H*(ELV.topp+.03+(ELV.bunn-ELV.topp-.05)*r/6);
+    const off=(kam*(.9+r*.03)+r*90)%260;
+    for(let x=-off;x<W;x+=260){ g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+25,y-5,x+50,y); g.stroke(); }
+  }
+  g.restore();
+}
+
+function tegnMallinje(L,kam){
+  const x=L-kam;
+  if(x<-60||x>W+60) return;
+  const y0=H*ELV.topp-10, y1=H*ELV.bunn+10, rute=16;
+  g.save(); g.globalAlpha=.85;
+  for(let y=y0,i=0;y<y1;y+=rute,i++){ for(let c=0;c<2;c++){ g.fillStyle=(i+c)%2?"#111":"#fff"; g.fillRect(x+c*rute-rute,y,rute,rute); } }
+  g.restore();
+  // banner
+  const fl=bilder.hinder.flagg; const fh=H*.16;
+  if(fl){ const fw=fh*fl.width/fl.height; g.drawImage(fl,x-fw*.5,y0-fh*.92,fw,fh); }
+  g.fillStyle="#fff"; g.font=`800 ${Math.round(H*.035)}px "Bricolage Grotesque",sans-serif`; g.textAlign="center";
+  g.strokeStyle="rgba(0,0,0,.5)"; g.lineWidth=5; g.strokeText("MÅL",x,y0-H*.02); g.fillText("MÅL",x,y0-H*.02);
+}
+function tegnStart(kam){
+  const x=0-kam; if(x<-40||x>W+40) return;
+  g.save(); g.strokeStyle="rgba(255,255,255,.8)"; g.setLineDash([12,10]); g.lineWidth=4;
+  g.beginPath(); g.moveTo(x,H*ELV.topp-6); g.lineTo(x,H*ELV.bunn+6); g.stroke(); g.restore();
+}
+
+function andStr(){ const n=lop.manus.length; return H*(n>20?.105:n>12?.12:.14); }
+
+function tegnHinderBilde(navn,x,y,h,rot=0,alpha=1){
+  const im=bilder.hinder[navn];
+  g.save(); g.globalAlpha=alpha; g.translate(x,y); if(rot) g.rotate(rot);
+  if(im){ const w=h*im.width/im.height; g.drawImage(im,-w/2,-h/2,w,h); }
+  else { // reserve
+    const farger={stein:"#8a8f94",stokk:"#8B5A2B",frosk:"#3FAE49",maake:"#fff",bever:"#7a4e2b",virvel:"#7fd0e8",isflak:"#e9f6ff",flagg:"#fff"};
+    g.fillStyle=farger[navn]||"#999"; g.beginPath(); g.ellipse(0,0,h*.5,h*.3,0,0,Math.PI*2); g.fill();
+  }
+  g.restore();
+}
+
+function tegnAnd(m,kam,t,str){
+  const x=m.x-kam;
+  if(x<-str*2||x>W+str*2) return;
+  const dybde=m.bane;                                  // 0 = bakerst, 1 = fremst
+  const y=H*(ELV.topp+.05+(ELV.bunn-ELV.topp-.09)*dybde);
+  const sk=.72+.38*dybde, s=str*sk;
+  let dy=Math.sin(t*3+m.fase)*s*.04, rot=Math.sin(t*2.2+m.fase)*.06, flipp=1, løft=0;
+  // aktiv hendelse?
+  const h=m.hendelser.find(h=>t>=h.t && t<h.t+h.dur);
+  if(h){
+    const u=(t-h.t)/h.dur;
+    if(h.navn==="virvel"){ tegnHinderBilde("virvel",h.x0-kam+s*.2,y+s*.38,s*1.0,t*4,.9); flipp=Math.cos(u*Math.PI*6); }
+    if(h.navn==="stein"){ tegnHinderBilde("stein",h.x0-kam+s*.55,y+s*.18,s*.62); rot=-.35*Math.sin(u*Math.PI); dy-=s*.18*Math.sin(u*Math.PI); }
+    if(h.navn==="stokk"){ tegnHinderBilde("stokk",h.x0-kam+s*.7,y+s*.28,s*.5); rot=.08*Math.sin(t*12); }
+    if(h.navn==="bever"){ tegnHinderBilde("bever",h.x0-kam+s*.75,y+s*.08,s*.95); rot=.06*Math.sin(t*9); }
+    if(h.navn==="maake"){ løft=Math.sin(u*Math.PI)*s*.9; }
+    if(h.navn==="isflak"){ tegnHinderBilde("isflak",x,y+s*.38,s*.55); dy-=s*.1; }
+    if(h.navn==="strom"){ g.save(); g.strokeStyle="rgba(255,255,255,.75)"; g.lineWidth=3; g.lineCap="round";
+      for(let i=0;i<4;i++){ const yy=y+s*(.05+i*.09), len=s*(.6+((t*7+i)%1)*.5); g.beginPath(); g.moveTo(x-s*.45,yy); g.lineTo(x-s*.45-len,yy); g.stroke(); } g.restore(); }
+  }
+  // skygge
+  g.save(); g.globalAlpha=.22; g.fillStyle="#0b3550"; g.beginPath(); g.ellipse(x,y+s*.42,s*.42,s*.08,0,0,Math.PI*2); g.fill(); g.restore();
+  // anda
+  const im=bilder.ender[m.p.and];
+  g.save(); g.translate(x,y+dy-løft); g.rotate(rot); g.scale(flipp,1);
+  if(im) g.drawImage(im,-s/2,-s/2,s,s);
+  else { g.fillStyle=ENDER[m.p.and][1]; g.beginPath(); g.ellipse(0,s*.12,s*.4,s*.26,0,0,Math.PI*2); g.fill(); g.beginPath(); g.arc(s*.12,-s*.12,s*.2,0,Math.PI*2); g.fill(); g.fillStyle="#F08A24"; g.fillRect(s*.28,-s*.14,s*.16,s*.08); }
+  g.restore();
+  // hendelser over anda
+  if(h){
+    const u=(t-h.t)/h.dur;
+    if(h.navn==="frosk"){ const hopp=u>.85? (u-.85)/.15:0; tegnHinderBilde("frosk",x+s*.05+hopp*s*.8,y-s*.42-Math.sin(hopp*Math.PI)*s*.6+dy,s*.42); }
+    if(h.navn==="maake"){ tegnHinderBilde("maake",x,y-løft-s*.62+Math.sin(t*10)*s*.03,s*.75); }
+  }
+  // navnelapp
+  const fs=Math.max(12,Math.round(s*.17));
+  g.font=`700 ${fs}px "Atkinson Hyperlegible",sans-serif`; g.textAlign="center";
+  const tekst=m.p.navn, tw=g.measureText(tekst).width+14, ly=y-løft-s*.58;
+  const pall=lop.ferdig||m.iMal? m.plass : -1;
+  g.fillStyle= m===lop.leder&&!m.iMal? "#FFC21A" : pall===0?"#FFC21A":"rgba(255,255,255,.88)";
+  rundRekt(x-tw/2,ly-fs*.95,tw,fs*1.35,fs*.6); g.fill();
+  g.fillStyle="#13283F"; g.fillText(tekst,x,ly);
+  if(m.iMal && m.plass<lop.vinnere.length){ g.font=`800 ${fs*1.1}px "Bricolage Grotesque"`; g.fillStyle="#fff"; g.fillText(["🥇","🥈","🥉"][m.plass],x+tw/2+fs*.6,ly); }
+}
+function rundRekt(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+
+function tegnPynt(kam,L){
+  lop.pynt.forEach(p=>{
+    const x=p.x*L-kam; if(x<-100||x>W+100) return;
+    const y=p.side? H*(ELV.bunn-.005) : H*(ELV.topp+.005);
+    tegnHinderBilde(p.type,x,y,H*.06*p.s);
+  });
+}
+
+function tegnTopplista(L){
+  const rang=lop.manus.slice().sort((a,b)=> (a.iMal&&b.iMal)? a.D-b.D : b.x-a.x).slice(0,5);
+  const bx=W-Math.min(300,W*.3)-14, by=14, bw=Math.min(300,W*.3), rh=Math.max(30,H*.045);
+  g.save(); g.fillStyle="rgba(19,40,63,.78)"; rundRekt(bx,by,bw,rh*5+44,16); g.fill();
+  g.fillStyle="#cfe3f3"; g.font=`700 ${Math.round(rh*.42)}px "Atkinson Hyperlegible"`; g.textAlign="left";
+  g.fillText("LEDER NÅ",bx+14,by+24);
+  rang.forEach((m,i)=>{
+    const y=by+34+i*rh;
+    const im=bilder.ender[m.p.and]; if(im) g.drawImage(im,bx+34,y,rh*.95,rh*.95);
+    g.fillStyle="#FFC21A"; g.font=`800 ${Math.round(rh*.5)}px "Bricolage Grotesque"`; g.fillText(String(i+1),bx+12,y+rh*.66);
+    g.fillStyle="#fff"; g.font=`700 ${Math.round(rh*.46)}px "Atkinson Hyperlegible"`;
+    let nv=m.p.navn; while(g.measureText(nv).width>bw-rh-60 && nv.length>3) nv=nv.slice(0,-2)+"…";
+    g.fillText(nv,bx+40+rh,y+rh*.64);
+  });
+  g.restore();
+}
+
+function tegnMinikart(L){
+  const x0=W*.12, x1=W*.88, y=H-26;
+  g.save(); g.strokeStyle="rgba(255,255,255,.55)"; g.lineWidth=5; g.lineCap="round";
+  g.beginPath(); g.moveTo(x0,y); g.lineTo(x1,y); g.stroke();
+  g.fillStyle="#fff"; g.font=`700 13px "Atkinson Hyperlegible"`; g.textAlign="center"; g.fillText("START",x0,y-12); g.fillText("🏁",x1,y-10);
+  lop.manus.slice().sort((a,b)=>a.x-b.x).forEach(m=>{
+    const xx=x0+(x1-x0)*Math.min(1.02,m.x/L), im=bilder.ender[m.p.and];
+    if(im) g.drawImage(im,xx-11,y-24,22,22); else { g.fillStyle=ENDER[m.p.and][1]; g.beginPath(); g.arc(xx,y-10,6,0,7); g.fill(); }
+  });
+  g.restore();
+}
+
+function tegnKommentar(){
+  if(!lop.kommentar) return;
+  lop.meldinger.forEach((mm,i)=>{
+    const alder=lop.t-mm.t; if(alder>6) return;
+    const a=Math.min(1,(6-alder)/1)*(i===0?1:.6);
+    const fs=Math.round(Math.max(16,H*(i===0?.034:.024)));
+    g.save(); g.globalAlpha=a; g.font=`700 ${fs}px "Atkinson Hyperlegible"`; g.textAlign="left";
+    const tw=g.measureText(mm.tekst).width+30, x=W*.5-tw/2, y=H*.06+i*fs*1.7+ (i?fs*.3:0);
+    g.fillStyle=i===0?"rgba(255,255,255,.95)":"rgba(255,255,255,.7)"; rundRekt(Math.max(110,x),y,tw,fs*1.5,fs*.75); g.fill();
+    g.fillStyle="#13283F"; g.fillText(mm.tekst,Math.max(110,x)+15,y+fs*1.05); g.restore();
+  });
+}
+
+function tegnSno(dt){
+  g.save(); g.fillStyle="rgba(255,255,255,.85)";
+  lop.snoflak.forEach(f=>{ f.y+=f.v*dt*2; f.x+=Math.sin(lop.t+f.d)*.0006 - .0009*lop.sakte; if(f.y>1){f.y=-.02;f.x=Math.random();} if(f.x<0) f.x+=1;
+    g.beginPath(); g.arc(f.x*W,f.y*H,f.r,0,7); g.fill(); });
+  g.restore();
+}
+
+function konfetti(){ for(let i=0;i<220;i++) lop.partikler.push({x:W*mellom(.2,.8),y:H*mellom(-.1,.2),vx:mellom(-180,180),vy:mellom(-260,40),r:mellom(4,9),f:["#FFC21A","#D8402F","#2F8F5B","#6FB7E8","#F25CA2","#fff"][Math.floor(tilfeldig()*6)],rot:mellom(0,6),vr:mellom(-8,8)}); }
+function tegnKonfetti(dt){
+  lop.partikler=lop.partikler.filter(p=>p.y<H+20);
+  lop.partikler.forEach(p=>{ p.vy+=380*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt;
+    g.save(); g.translate(p.x,p.y); g.rotate(p.rot); g.fillStyle=p.f; g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); g.restore(); });
+}
+
+function tegnNedtelling(){
+  if(lop.t>=.8) return;
+  const tekst= lop.t<0? String(Math.max(1,Math.ceil(-lop.t/1.2))) : "PLASK!";
+  const fs=H*(lop.t<0?.22:.16);
+  g.save(); g.font=`800 ${fs}px "Bricolage Grotesque"`; g.textAlign="center"; g.textBaseline="middle";
+  g.lineWidth=fs*.08; g.strokeStyle="#13283F"; g.fillStyle="#FFC21A";
+  const puls=1+((-lop.t)%1.2)*.15;
+  g.translate(W/2,H*.3); g.scale(puls,puls); g.strokeText(tekst,0,0); g.fillText(tekst,0,0); g.restore();
+}
+
+function tegn(L,dt){
+  const kam=lop.kamera, t=Math.max(0,lop.t);
+  g.clearRect(0,0,W,H);
+  tegnBakgrunn(kam);
+  tegnStart(kam);
+  tegnPynt(kam,L);
+  tegnMallinje(L,kam);
+  const str=andStr();
+  lop.manus.slice().sort((a,b)=>a.bane-b.bane).forEach(m=>tegnAnd(m,kam,t,str));
+  tegnSno(dt);
+  if(lop.sakte<.8){ g.save(); g.fillStyle=`rgba(0,0,0,${(1-lop.sakte)*.25})`; g.fillRect(0,0,W,H*.05); g.fillRect(0,H*.95,W,H*.05); g.restore(); }
+  tegnTopplista(L);
+  tegnMinikart(L);
+  tegnKommentar();
+  tegnNedtelling();
+  tegnKonfetti(dt);
+}
+
+/* ---------- resultat ---------- */
+function visResultat(){
+  const v=lop.vinnere;
+  $("#resTittel").textContent= v.length>1? "Pallen er klar!" : "Vi har en vinner!";
+  $("#resUnder").textContent=`${lop.personer.length} ender, ${lop.personer.reduce((s,p)=>s+p.lodd,0)} lodd. Trukket med vektet loddtrekning.`;
+  const rekke=[1,0,2].filter(i=>i<v.length);
+  $("#pall").style.gridTemplateColumns= v.length===1? "1fr" : "1fr 1.15fr 1fr";
+  $("#pall").innerHTML=(v.length===1?[0]:rekke).map(i=>{ const p=v[i]; return `
+    <div class="plass p${i+1}">
+      <img src="${andeBilde(p.and)}" alt="">
+      <div class="navn">${esc(p.navn)}</div>
+      <div class="anda">${ENDER[p.and][0]} · ${p.lodd} lodd</div>
+      <div class="kloss">${i+1}</div>
+    </div>`; }).join("");
+  const resten=lop.rekkefolge.slice(v.length);
+  $("#resten").textContent= resten.length? "Også i elva: "+resten.map(p=>p.navn).join(", ") : "";
+  $("#igjenUten").disabled= lop.personer.length-v.length<2;
+  $("#resultat").classList.add("vis");
+}
+
+function startLop(personer){
+  lyd.init();
+  document.body.classList.add("lopmodus");
+  $("#resultat").classList.remove("vis");
+  tilpass();
+  nyttLop(personer.map(p=>({...p})));
+  forrigeRamme=performance.now();
+  requestAnimationFrame(ramme);
+}
+function stoppLop(){ lop=null; document.body.classList.remove("lopmodus"); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); visListe(); }
+
+$("#startKnapp").onclick=async()=>{ $("#startKnapp").disabled=true; await lastet; $("#startKnapp").disabled=false; startLop(deltakere); };
+$("#avbryt").onclick=stoppLop;
+$("#tilOppsett").onclick=stoppLop;
+$("#igjenSamme").onclick=()=>startLop(lop.personer);
+$("#igjenUten").onclick=()=>{ const ut=new Set(lop.vinnere.map(p=>p.id)); startLop(lop.personer.filter(p=>!ut.has(p.id))); };
+$("#fullskjerm").onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); };
+document.addEventListener("fullscreenchange",()=>setTimeout(tilpass,100));
+
+/* ---------- snø på forsiden ---------- */
+(function(){
+  const c=$("#snoOppsett"), x=c.getContext("2d"); let fl=lagSno(90);
+  function r(){ c.width=c.clientWidth; c.height=c.clientHeight; }
+  r(); window.addEventListener("resize",r);
+  (function loop(){ if(!document.body.classList.contains("lopmodus")){ x.clearRect(0,0,c.width,c.height); x.fillStyle="rgba(255,255,255,.7)";
+    fl.forEach(f=>{ f.y+=f.v*.012; f.x+=Math.sin(performance.now()/1500+f.d)*.0004; if(f.y>1){f.y=-.02;f.x=Math.random();} x.beginPath(); x.arc(f.x*c.width,f.y*c.height,f.r,0,7); x.fill(); }); }
+    requestAnimationFrame(loop); })();
+})();
+
+/* ---------- oppstart ---------- */
+hent(); oppdaterLydKnapp(); visListe();
+</script>
+</body>
+</html>
