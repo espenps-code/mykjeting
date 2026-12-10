@@ -467,7 +467,7 @@ function lagManus(deltakereLop, rekkefolge, T, globale=[]){
   const kandidater=rekkefolge.slice(3);
   const falsk= kandidater.length? kandidater[Math.floor(tilfeldig()*Math.min(kandidater.length,6))] : null;
 
-  return deltakereLop.map(p=>{
+  const manusListe = deltakereLop.map(p=>{
     const D=maltid.get(p.id), steg=Math.ceil((D+20)/DT);
     const fart=new Float32Array(steg), plass=rekkefolge.indexOf(p);
     const f1=mellom(.15,.35), f2=mellom(.4,.9), f3=mellom(1,2), a1=mellom(0,6.28), a2=mellom(0,6.28), a3=mellom(0,6.28);
@@ -490,7 +490,6 @@ function lagManus(deltakereLop, rekkefolge, T, globale=[]){
     for(let k=0;k<steg;k++){
       const t=k*DT;
       let v=1+k1*Math.sin(t*f1+a1)+k2*Math.sin(t*f2+a2)+k3*Math.sin(t*f3+a3);
-      if(p===falsk && t<D*.6) v*=1.22;            // falsk favoritt: sterk start
       if(plass===0 && t>D*.86) v*=1.25;            // vinneren: sterk avslutning
       if(plass>0 && plass<3 && t>D*.88) v*=1.18;   // tett spurt
       for(const h of hendelser){
@@ -507,6 +506,59 @@ function lagManus(deltakereLop, rekkefolge, T, globale=[]){
     const skala=1/vedMal;
     for(let k=0;k<steg;k++){ pos[k]*=skala; if(k*DT>D) pos[k]=1+(pos[k]-1)*.55; }
     return {p, D, pos, hendelser, plass, falsk:p===falsk};
+  });
+  planLedere(manusListe, rekkefolge, T);
+  return manusListe;
+}
+
+/* ---------- lederskifter: hver etappe får en ny leder ----------
+   Løpet deles i etapper. Den planlagte lederen får et mykt «framstøt»
+   (ekstra lengde som bygges opp og bygges ned igjen), stort nok til at
+   den ligger først. Framstøtet er null ved start og lenge før mål, så
+   målrekkefølgen fra trekningen endres ikke. */
+function planLedere(manus, rekkefolge, T){
+  if(manus.length<2) return;
+  const ETAPPER=6, start=3, slutt=T-4.5, lengde=(slutt-start)/ETAPPER;
+  const finn=p=>manus.find(m=>m.p===p);
+  // velg ledere: ulike ender, siste etappe = nr. 2 (vinneren må ta igjen)
+  const ledere=[];
+  const nr2= rekkefolge[1]? finn(rekkefolge[1]) : null;
+  const kandidater=stokk(manus.filter(m=>m!==nr2 && m.plass!==0));
+  for(let e=0;e<ETAPPER;e++){
+    if(e===ETAPPER-1 && nr2){ ledere.push(nr2); continue; }
+    if(e===2 && tilfeldig()<.5){ ledere.push(manus.find(m=>m.plass===0)); continue; } // vinneren leder litt midtveis av og til
+    ledere.push(kandidater.length? kandidater[e%kandidater.length] : manus[e%manus.length]);
+  }
+  for(let e=1;e<ledere.length;e++) if(ledere[e]===ledere[e-1]) ledere[e]=manus.find(m=>m!==ledere[e-1]&&m!==ledere[e+1])||ledere[e];
+
+  const OPP=4, NED=9;   // bygges raskt opp, slipper sakte (så anda aldri står stille)
+  const form=(t,a,b)=>{ // 0..1, myk opp og ned
+    if(t<=a-OPP||t>=b+NED) return 0;
+    if(t<a){ const x=(t-(a-OPP))/OPP; return x*x*(3-2*x); }
+    if(t>b){ const x=1-(t-b)/NED; return x*x*(3-2*x); }
+    return 1;
+  };
+  const steg=manus[0].pos.length;
+  ledere.forEach((m,e)=>{
+    const a=start+e*lengde, b=a+lengde;
+    // hvor mye ekstra trengs for å ligge først gjennom etappen?
+    let behov=0;
+    for(let t=a+.8;t<=b-1.5;t+=.25){
+      const k=Math.round(t/DT); let best=0;
+      manus.forEach(o=>{ if(o!==m) best=Math.max(best,o.pos[k]); });
+      behov=Math.max(behov,best-m.pos[k]+mellom(.006,.014));
+    }
+    const A=Math.min(.065,Math.max(0,behov));
+    if(A<=0) return;
+    for(let k=0;k<steg;k++){ const t=k*DT; if(t>=m.D-1) break; m.pos[k]+=A*form(t,a,b); }
+  });
+  // sikkerhet: aldri bakover, og aldri over mållinja før planlagt måltid
+  manus.forEach(m=>{
+    const kD=Math.floor(m.D/DT);
+    for(let k=1;k<steg;k++){
+      if(k<kD) m.pos[k]=Math.min(m.pos[k],.9995);
+      if(m.pos[k]<m.pos[k-1]) m.pos[k]=m.pos[k-1];
+    }
   });
 }
 function posVed(m,t){ const kf=Math.max(0,t)/DT, i=Math.floor(kf); if(i>=m.pos.length-1) return m.pos[m.pos.length-1]; return m.pos[i]+(m.pos[i+1]-m.pos[i])*(kf-i); }
