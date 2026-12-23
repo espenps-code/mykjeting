@@ -1,0 +1,32 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function erAdmin() {
+      return request.auth != null
+        && request.auth.token.get('email', '') == 'espenps@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+    function harTilgang() {
+      return erAdmin() || (request.auth != null
+        && firestore.exists(/databases/(default)/documents/tilgang/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/tilgang/$(request.auth.uid)).data.kode
+           == firestore.get(/databases/(default)/documents/hemmelig/kode).data.kode);
+    }
+
+    match /materiell/{fil} {
+      allow read: if harTilgang();
+      allow create: if harTilgang() && resource == null   // aldri oppå en fil som finnes
+        && request.resource.size < 20 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+      allow delete: if erAdmin();
+    }
+    match /thumbs/{fil} {
+      allow read: if harTilgang();
+      allow create: if harTilgang() && resource == null   // aldri oppå en fil som finnes
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if erAdmin();
+    }
+  }
+}

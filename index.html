@@ -376,11 +376,20 @@
   .port-undertittel{color:var(--muted);font-size:15px;margin:0 auto 22px;max-width:34ch;line-height:1.45}
   .port-inn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .port-inn input{flex:1 1 150px;max-width:200px;border:1px solid var(--line);border-radius:13px;background:#fff;
-    padding:14px 16px;font:inherit;font-size:20px;text-align:center;letter-spacing:.18em;color:var(--ink)}
+    padding:14px 16px;font:inherit;font-size:20px;text-align:center;letter-spacing:.06em;color:var(--ink)}
   .port-inn input:focus{outline:3px solid color-mix(in srgb,var(--accent,#E8A23D) 55%, white);outline-offset:1px;border-color:var(--accent,#E8A23D)}
   .port-inn .btn{font-size:16px;padding:14px 22px}
   .port-feil{color:#B23A2E;font-weight:700;font-size:14px;min-height:20px;margin-top:14px}
   .port-input-shake{animation:pinshake .4s}
+  .port-google{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;
+    cursor:pointer;padding:10px;margin-top:6px}
+  .port.venter .port-inn,.port.venter .port-google{visibility:hidden}
+  /* bare Espen (administrator) endrer og sletter */
+  body:not(.admin) #d_edit, body:not(.admin) [data-medit]{display:none}
+  .kodeboks{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  .kodeboks form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .kodeboks input{flex:1 1 180px;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font:inherit}
+  .kodeboks p{margin:6px 0 0;font-size:14px;color:var(--muted)}
   .sheet{
     background:var(--paper);border-radius:22px;max-width:720px;width:100%;
     margin:28px auto;box-shadow:var(--shadow-lg);overflow:hidden;
@@ -621,16 +630,17 @@
 <body class="laast">
 
 <!-- ===== KODE-PORT (vises til riktig kode er tastet) ===== -->
-<div class="port" id="port" aria-hidden="true">
+<div class="port" id="port">
   <div class="port-kort">
     <img class="port-ugle" id="portUgle" src="velkomst-ugle-transp.webp" alt="" onerror="this.style.display='none'">
     <h1 class="port-tittel">Mykje&nbsp;Ting</h1>
     <p class="port-undertittel">Alt skolen har av ting og utskriftsmateriell – på ett sted.</p>
     <div class="port-inn">
-      <input id="portInput" type="tel" inputmode="numeric" maxlength="8" placeholder="Kode" autocomplete="off" aria-label="Kode">
-      <button class="btn primary" id="portKnapp">Kom inn →</button>
+      <input id="portInput" type="text" maxlength="40" placeholder="Kode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Kode" aria-describedby="portFeil">
+      <button class="btn primary" id="portKnapp" type="button">Kom inn →</button>
     </div>
-    <div class="port-feil" id="portFeil"></div>
+    <div class="port-feil" id="portFeil" role="alert"></div>
+    <button class="port-google" id="portGoogle" type="button">Logg inn som administrator</button>
   </div>
 </div>
 
@@ -786,6 +796,15 @@
       </div>
     </div>
     <div class="sheet-body">
+      <div class="kodeboks">
+        <label for="nyKode"><strong>Felles kode for lærerne</strong></label>
+        <form id="kodeForm">
+          <input id="nyKode" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button class="btn" type="submit">Bytt kode</button>
+          <button class="btn" type="button" id="loggUt">Logg ut</button>
+        </form>
+        <p id="kodeSvar" role="status"></p>
+      </div>
       <div class="adminlist" id="adminList"></div>
     </div>
   </div>
@@ -944,31 +963,11 @@
   </div>
 </div>
 
-<!-- ===== KODEBOKS (PIN) ===== -->
-<div class="overlay" id="pinOverlay" aria-hidden="true">
-  <div class="sheet pin-card">
-    <div class="sheet-head">
-      <h3 id="pinTitle">Tast inn kode</h3>
-      <button class="xbtn" data-close>×</button>
-    </div>
-    <div class="sheet-body">
-      <div class="pin-ic" id="pinIc">🔑</div>
-      <p id="pinHint">Skriv inn koden for å legge til en ny ting.</p>
-      <input id="pinInput" class="pin-input" type="text" inputmode="numeric"
-             autocomplete="off" maxlength="8" placeholder="••••" aria-label="Kode">
-      <div class="pin-err" id="pinErr"></div>
-      <div class="pin-actions">
-        <button class="btn" data-close type="button">Avbryt</button>
-        <button class="btn primary" id="pinOk" type="button">Bekreft</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <div id="toast"></div>
 
 <!-- ============ BIBLIOTEK ============ -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
@@ -977,8 +976,10 @@
    ▼▼▼  OPPSETT – ENDRE HER  ▼▼▼
    Se egen fil «OPPSETT-guide.md» for steg-for-steg.
    1) Lim inn Firebase-oppsettet ditt under (fra Firebase-konsollen).
-   2) ADD_PIN  = koden alle bruker for å LEGGE TIL ting (nå 2008).
-      ADMIN_PIN = privat kode bare du kjenner – for å REDIGERE/SLETTE.
+   2) Innlogging: lærerne taster én felles kode, Espen logger inn med Google.
+      Koden står IKKE her. Den ligger låst i databasen (hemmelig/kode) og
+      byttes under «Administrer». Reglene ligger i firestore-regler.txt
+      og storage-regler.txt.
    3) AI-forslag bruker Firebase AI Logic – ingen nøkkel i koden!
       Skru det på i Firebase-konsollen (se OPPSETT-guide.md).
    4) SITE_URL kan stå tom – da lager QR-kodene seg ut fra adressen
@@ -993,40 +994,12 @@ const firebaseConfig = {
   appId: "1:884763993033:web:b7d1ac0d56471202643e18"
 };
 const COLLECTION = "mykjeting";
-const ADD_PIN    = "2008";        // alle kan legge til med denne
-const ADMIN_PIN  = "2468";        // <-- PRIVAT: endre denne. For redigering/sletting
-const SITE_PIN   = "2008";        // kode for å komme inn på sida (tom "" = ingen port)
+const ADMIN_EPOST = "espenps@gmail.com";   // må være lik adressen i databasereglene
 const AI_MODELL  = "gemini-2.5-flash-lite";  // lettare modell, mindre kø (Firebase AI Logic)
 const SITE_URL   = "";            // f.eks. "https://espenps-code.github.io/mykjeting/"
 /* ▲▲▲  SLUTT OPPSETT  ▲▲▲ */
 window.FB_CONFIG = firebaseConfig;   // brukes av AI Logic-modulen lenger nede
 window.AI_MODELL = AI_MODELL;
-
-/* ---------- kode-port: vis sida berre med rett kode ---------- */
-(function(){
-  const opne=()=>document.body.classList.remove("laast");
-  let inne=false; try{ inne=localStorage.getItem("mt_inne")==="1"; }catch(e){}
-  if(!SITE_PIN || inne){ opne(); return; }
-  function sjekk(){
-    const inp=document.getElementById("portInput"), feil=document.getElementById("portFeil");
-    if(inp.value.trim()===SITE_PIN){
-      try{ localStorage.setItem("mt_inne","1"); }catch(e){}
-      const port=document.getElementById("port");
-      port.style.transition="opacity .35s"; port.style.opacity="0";
-      setTimeout(()=>{ opne(); port.style.opacity=""; port.style.transition=""; }, 340);
-    }else{
-      feil.textContent="Feil kode – prøv igjen.";
-      inp.classList.remove("port-input-shake"); void inp.offsetWidth; inp.classList.add("port-input-shake");
-      inp.select();
-    }
-  }
-  document.addEventListener("DOMContentLoaded",()=>{
-    const inp=document.getElementById("portInput");
-    document.getElementById("portKnapp").onclick=sjekk;
-    inp.addEventListener("keydown",e=>{ if(e.key==="Enter") sjekk(); });
-    setTimeout(()=>inp.focus(),200);
-  });
-})();
 
 /* ---------- fag-fargar ---------- */
 const FAGFARGE = {
@@ -1073,7 +1046,7 @@ const DEMO = [];   // tomt – siden starter blank. Ting kommer fra Firebase.
 /* =================================================================
    STATE + DATABASE
    ================================================================= */
-let db=null, storage=null, demoMode=false, isAdmin=false, canAdd=false;
+let db=null, storage=null, auth=null, stoppLytting=null, demoMode=false, isAdmin=false, canAdd=false;
 let items=[];            // alle ting
 let activeFag="*";       // valgt fag-filter
 let query="";            // søk
@@ -1111,15 +1084,8 @@ function initData(){
       firebase.initializeApp(firebaseConfig);
       db=firebase.firestore();
       try{ storage=firebase.storage(); }catch(_){ storage=null; }
-      db.collection(COLLECTION).orderBy("navn").onSnapshot(snap=>{
-        items=snap.docs.map(d=>({id:d.id,...d.data()}));
-        render(); renderMateriell();
-        if(items.length===0) maybeSeedHint();
-      },err=>{
-        console.error(err);
-        toast("Klarte ikke å lese fra databasen");
-        startDemo();
-      });
+      auth=firebase.auth();
+      startInnlogging();
       return;
     }catch(e){ console.error(e); }
   }
@@ -1127,10 +1093,101 @@ function initData(){
 }
 function startDemo(){
   demoMode=true;
+  document.body.classList.remove("laast");
   $("#demoBanner").style.display="block";
   items=DEMO.map(x=>({...x}));
   render(); renderMateriell();
 }
+
+/* =================================================================
+   INNLOGGING
+   Lærerne: enheten får en anonym bruker, og skriver koden til tilgang/{bruker}.
+   Databasereglene godtar skrivingen bare når koden er riktig.
+   Espen: Google. Reglene kjenner igjen e-postadressen.
+   ================================================================= */
+let harVaertInne=false;
+function visPort(melding){
+  if(stoppLytting){ stoppLytting(); stoppLytting=null; }
+  items=[]; isAdmin=canAdd=false;
+  document.body.classList.remove("admin");
+  document.body.classList.add("laast");
+  $$(".overlay.open").forEach(closeOverlay);
+  $("#port").classList.remove("venter");
+  $("#portFeil").textContent=melding||"";
+  const inp=$("#portInput"); inp.value=""; setTimeout(()=>inp.focus(),200);
+}
+function lesTing(){
+  if(stoppLytting) stoppLytting();
+  stoppLytting=db.collection(COLLECTION).orderBy("navn").onSnapshot(snap=>{
+    items=snap.docs.map(d=>({id:d.id,...d.data()}));
+    harVaertInne=true;
+    document.body.classList.remove("laast");
+    render(); renderMateriell();
+    if(items.length===0) maybeSeedHint();
+  },err=>{
+    console.error(err);
+    if(err.code==="permission-denied") visPort(harVaertInne||auth.currentUser?"Tast inn koden for å komme inn. Den kan være byttet siden sist.":"");
+    else visPort("Fikk ikke kontakt med databasen. Sjekk nettet og prøv igjen.");
+  });
+}
+function startInnlogging(){
+  $("#port").classList.add("venter");
+  auth.onAuthStateChanged(user=>{
+    if(!user){ visPort($("#portFeil").textContent); return; }
+    if(user.isAnonymous){ if(!sjekkerKode){ canAdd=true; lesTing(); } return; }
+    if((user.email||"").toLowerCase()!==ADMIN_EPOST){
+      $("#portFeil").textContent="Den Google-kontoen er ikke administrator. Bruk koden i stedet.";
+      auth.signOut(); return;
+    }
+    isAdmin=canAdd=true; document.body.classList.add("admin"); lesTing();
+    if(aapneAdmin){ aapneAdmin=false; openAdmin(); }
+  });
+}
+let sjekkerKode=false, aapneAdmin=false;
+async function sendKode(){
+  const inp=$("#portInput"), feil=$("#portFeil"), knapp=$("#portKnapp");
+  const kode=inp.value.trim().toLowerCase();
+  if(!kode||sjekkerKode) return;
+  sjekkerKode=true; knapp.disabled=true; feil.textContent="Sjekker …";
+  try{
+    const user=auth.currentUser||(await auth.signInAnonymously()).user;
+    await db.collection("tilgang").doc(user.uid).set({kode, tid:firebase.firestore.FieldValue.serverTimestamp()});
+    feil.textContent=""; canAdd=true; lesTing();
+  }catch(e){
+    console.error("Innlogging:",e);
+    feil.textContent=e&&e.code==="permission-denied"?"Feil kode – prøv igjen."
+      :"Fikk ikke sjekket koden. Sjekk nettet og prøv igjen.";
+    inp.classList.remove("port-input-shake"); void inp.offsetWidth; inp.classList.add("port-input-shake");
+    inp.select();
+  }
+  sjekkerKode=false; knapp.disabled=false;
+}
+async function loggInnGoogle(){
+  const g=new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({prompt:"select_account"});
+  try{ await auth.signInWithPopup(g); }
+  catch(e){
+    aapneAdmin=false;
+    if(/popup-closed|cancelled-popup/.test(e.code||"")) return;
+    console.error("Google:",e);
+    const t=/popup-blocked/.test(e.code||"")?"Nettleseren stoppet vinduet fra Google. Tillat det, og prøv igjen.":"Google-innloggingen feilet. Prøv igjen.";
+    if(document.body.classList.contains("laast")) $("#portFeil").textContent=t; else toast(t,6000);
+  }
+}
+/* Administrator: vis og bytt den felles koden */
+async function visKode(){
+  const felt=$("#nyKode"); if(!felt) return;
+  try{ const d=await db.collection("hemmelig").doc("kode").get(); felt.value=(d.exists&&d.data().kode)||""; }
+  catch(e){ console.error(e); }
+}
+async function lagreKode(e){
+  e.preventDefault();
+  const kode=$("#nyKode").value.trim().toLowerCase(), svar=$("#kodeSvar");
+  if(kode.length<8||/^\d+$/.test(kode)){ svar.textContent="Koden må ha minst 8 tegn og ikke bare tall, for eksempel to ord."; return; }
+  try{ await db.collection("hemmelig").doc("kode").set({kode});
+    svar.textContent="Lagret. Alle må taste den nye koden neste gang de åpner siden."; }
+  catch(err){ console.error(err); svar.textContent="Fikk ikke lagret koden."; }
+}
+
 function maybeSeedHint(){
   if(!isAdmin) return;
   toast("Databasen er tom – åpne «Administrer» for å legge til ting.");
@@ -1543,115 +1600,12 @@ window.addEventListener("popstate",()=>{
 /* =================================================================
    ADMIN
    ================================================================= */
-/* ----- stylet kodeboks (erstatter prompt) ----- */
-let pinValidator=null;
-function askCode({title,hint,icon,onValid}){
-  $("#pinTitle").textContent=title;
-  $("#pinHint").textContent=hint;
-  $("#pinIc").textContent=icon||"🔑";
-  const inp=$("#pinInput"); inp.value=""; $("#pinErr").textContent="";
-  pinValidator=onValid;
-  openOverlay("pinOverlay");
-  setTimeout(()=>inp.focus(),60);
-}
-function submitPin(){
-  const inp=$("#pinInput"); const code=inp.value.trim();
-  if(pinValidator && pinValidator(code)){
-    pinValidator=null;
-    closeOverlay($("#pinOverlay"));
-  }else{
-    $("#pinErr").textContent="Feil kode. Prøv igjen.";
-    inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
-    inp.select();
-  }
-}
-
-/* «Legg til ting» – alle med ADD_PIN (eller admin) */
-function requestAdd(){
-  if(isAdmin||canAdd){openForm(null);return}
-  askCode({
-    title:"Legg til ting", icon:"➕",
-    hint:`Skriv inn koden for å legge til en ny ting.`,
-    onValid:code=>{
-      if(code===ADD_PIN||(ADMIN_PIN&&code===ADMIN_PIN)){
-        canAdd=true;
-        if(ADMIN_PIN&&code===ADMIN_PIN)isAdmin=true;
-        openForm(null);
-        return true;
-      }
-      return false;
-    }
-  });
-}
-
-/* «Rediger ting» – alle med ADD_PIN (eller admin) kan redigere ein eksisterande ting */
-function requestEdit(id){
-  if(isAdmin||canAdd){openForm(id);return}
-  askCode({
-    title:"Rediger ting", icon:"✏️",
-    hint:`Skriv inn koden for å redigere.`,
-    onValid:code=>{
-      if(code===ADD_PIN||(ADMIN_PIN&&code===ADMIN_PIN)){
-        canAdd=true;
-        if(ADMIN_PIN&&code===ADMIN_PIN)isAdmin=true;
-        openForm(id);
-        return true;
-      }
-      return false;
-    }
-  });
-}
-
-/* «Legg til / rediger utskriftsmateriell» – alle med ADD_PIN (eller admin) */
-function requestMatAdd(){
-  if(isAdmin||canAdd){openMatForm(null);return}
-  askCode({
-    title:"Legg til utskriftsmateriell", icon:"➕",
-    hint:"Skriv inn koden for å legge til.",
-    onValid:code=>{
-      if(code===ADD_PIN||(ADMIN_PIN&&code===ADMIN_PIN)){
-        canAdd=true; if(ADMIN_PIN&&code===ADMIN_PIN)isAdmin=true;
-        openMatForm(null); return true;
-      }
-      return false;
-    }
-  });
-}
-function requestMatEdit(id){
-  if(isAdmin||canAdd){openMatForm(id);return}
-  askCode({
-    title:"Rediger utskriftsmateriell", icon:"✏️",
-    hint:"Skriv inn koden for å redigere.",
-    onValid:code=>{
-      if(code===ADD_PIN||(ADMIN_PIN&&code===ADMIN_PIN)){
-        canAdd=true; if(ADMIN_PIN&&code===ADMIN_PIN)isAdmin=true;
-        openMatForm(id); return true;
-      }
-      return false;
-    }
-  });
-}
-
-/* «Administrer» – krev privat admin-kode (rediger/slett/QR) */
-function enterAdmin(){
-  if(isAdmin){openAdmin();return}
-  if(!ADMIN_PIN){isAdmin=true;canAdd=true;openAdmin();return}
-  askCode({
-    title:"Administrer", icon:"🔐",
-    hint:"Skriv inn den private admin-koden for å redigere og slette.",
-    onValid:code=>{
-      if(code===ADMIN_PIN){
-        isAdmin=true; canAdd=true;
-        openAdmin();
-        if(document.body.classList.contains("view-detail")){
-          openDetail(new URLSearchParams(location.search).get("ting"),false);
-        }
-        return true;
-      }
-      return false;
-    }
-  });
-}
+/* Alle som har kommet inn, kan legge til. Bare administrator endrer og sletter. */
+function requestAdd(){ openForm(null); }
+function requestEdit(id){ if(isAdmin) openForm(id); }
+function requestMatAdd(){ openMatForm(null); }
+function requestMatEdit(id){ if(isAdmin) openMatForm(id); }
+function enterAdmin(){ if(isAdmin) openAdmin(); else { aapneAdmin=true; loggInnGoogle(); } }
 function openAdmin(){
   const root=$("#adminList");
   const ting=items.filter(i=>i.type!=='materiell');
@@ -1667,6 +1621,7 @@ function openAdmin(){
   }).join('');
   $$("[data-edit]",root).forEach(b=>b.onclick=()=>openForm(b.dataset.edit));
   openOverlay("adminOverlay");
+  $("#kodeSvar").textContent="Bytt den hver høst, og når noen slutter."; visKode();
 }
 
 /* skjema */
@@ -1693,7 +1648,7 @@ function fagPicker(selected=[], wrapId="f_fagpick"){
 }
 /* ---------- utskriftsmateriell (PDF til Firebase Storage) ---------- */
 function slettLagretFil(path){
-  if(path && storage){ try{ storage.ref().child(path).delete(); }catch(_){} }
+  if(path && storage){ storage.ref().child(path).delete().catch(()=>{}); }
 }
 function renderFileList(){
   const wrap=$("#"+filListeId); if(!wrap) return;
@@ -1903,9 +1858,12 @@ koblDropzone($("#matFileDrop"));
 window.addEventListener("dragover",e=>e.preventDefault());
 window.addEventListener("drop",e=>e.preventDefault());
 
-/* kodeboks */
-$("#pinOk").onclick=submitPin;
-$("#pinInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitPin()}});
+/* innlogging */
+$("#portKnapp").onclick=sendKode;
+$("#portInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendKode()}});
+$("#portGoogle").onclick=loggInnGoogle;
+$("#kodeForm").onsubmit=lagreKode;
+$("#loggUt").onclick=()=>auth.signOut();
 
 /* =================================================================
    AI-FORSLAG (Firebase AI Logic – Gemini, ingen nøkkel i koden)

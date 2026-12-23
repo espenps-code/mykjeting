@@ -1018,7 +1018,18 @@ const KATALOGORD = [
   ["sortere",["sortering"]]
 ];
 const FAGNAVN=['Norsk','Matematikk','Engelsk','Naturfag','Samfunnsfag','KRLE','Kroppsøving','Kunst og håndverk','Musikk'];
-let katalogTing=null, katalogStatus='av'; /* av | laster | klar | feil */
+let katalogTing=null, katalogStatus='av'; /* av | laster | klar | feil | innlogging */
+
+/* Katalogen er låst med samme kode som Mykje Ting. Siden ligger på samme adresse,
+   så en maskin som er logget inn der, er logget inn her også. */
+async function katalogBevis(){
+  const v='https://www.gstatic.com/firebasejs/10.12.2/';
+  const {initializeApp}=await import(v+'firebase-app.js');
+  const {getAuth}=await import(v+'firebase-auth.js');
+  const auth=getAuth(initializeApp({apiKey:KATALOG.apiKey,projectId:KATALOG.projectId,authDomain:KATALOG.projectId+'.firebaseapp.com'}));
+  await auth.authStateReady();
+  return auth.currentUser?auth.currentUser.getIdToken():'';
+}
 
 async function hentKatalog(){
   if(!KATALOG||katalogStatus==='laster'||katalogStatus==='klar') return;
@@ -1026,10 +1037,12 @@ async function hentKatalog(){
   const felt=['navn','type','tema','fag','plassering','aktivitetar','skildring'].map(f=>'mask.fieldPaths='+f).join('&');
   const verdi=v=>{const [k,x]=Object.entries(v)[0];if(k==='arrayValue')return (x.values||[]).map(verdi);if(k==='mapValue'){const o={};for(const [a,b] of Object.entries(x.fields||{}))o[a]=verdi(b);return o}return x};
   try{
+    const bevis=await katalogBevis();
+    if(!bevis){katalogStatus='innlogging';if(R&&fane==='mal') visElev();return}
     const alle=[];let tok='';
     do{
       const url=`https://firestore.googleapis.com/v1/projects/${KATALOG.projectId}/databases/(default)/documents/${KATALOG.samling}?pageSize=300&${felt}&key=${KATALOG.apiKey}`+(tok?'&pageToken='+encodeURIComponent(tok):'');
-      const r=await fetch(url);if(!r.ok)throw new Error(r.status);
+      const r=await fetch(url,{headers:{Authorization:'Bearer '+bevis}});if(r.status===403){katalogStatus='innlogging';if(R&&fane==='mal') visElev();return}if(!r.ok)throw new Error(r.status);
       const d=await r.json();
       (d.documents||[]).forEach(doc=>{const o={id:doc.name.split('/').pop()};for(const [a,b] of Object.entries(doc.fields||{}))o[a]=verdi(b);alle.push(o)});
       tok=d.nextPageToken||'';
@@ -1075,6 +1088,7 @@ function katalogTreff(mal){
 function katalogHtml(mal){
   if(!KATALOG) return '';
   if(katalogStatus==='laster') return `<p class="hint">Henter konkreter fra ${esc(KATALOG.navn)} …</p>`;
+  if(katalogStatus==='innlogging') return `<p class="hint">Forslagene hentes fra ${esc(KATALOG.navn)}. <a href="${KATALOG.side}" target="_blank" rel="noopener">Tast inn koden der</a>, og åpne eleven på nytt.</p>`;
   if(katalogStatus==='feil') return `<p class="hint">Fikk ikke kontakt med ${esc(KATALOG.navn)} – er du på nett?</p>`;
   const t=katalogTreff(mal);
   if(!t.length) return `<p class="hint">Fant ingen konkreter i ${esc(KATALOG.navn)} som passer akkurat dette målet.</p>`;

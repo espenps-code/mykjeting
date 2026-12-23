@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Espen, logget inn med Google
+    function erAdmin() {
+      return request.auth != null
+        && request.auth.token.get('email', '') == 'espenps@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+    function riktigKode() {
+      return get(/databases/$(database)/documents/hemmelig/kode).data.kode;
+    }
+    // Enheten har tastet koden som gjelder nå. Byttes koden, må alle taste den nye.
+    function harTilgang() {
+      return erAdmin() || (request.auth != null
+        && exists(/databases/$(database)/documents/tilgang/$(request.auth.uid))
+        && get(/databases/$(database)/documents/tilgang/$(request.auth.uid)).data.kode == riktigKode());
+    }
+
+    match /mykjeting/{id} {
+      allow read: if harTilgang();
+      allow create: if harTilgang();
+      allow update, delete: if erAdmin();
+    }
+
+    // Her «låser enheten seg opp»: skrivingen godtas bare med riktig kode.
+    match /tilgang/{uid} {
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['kode', 'tid'])
+        && request.resource.data.tid == request.time
+        && request.resource.data.kode == riktigKode();
+      allow read, delete: if erAdmin();
+    }
+
+    // Selve koden. Bare Espen kan lese og bytte den.
+    match /hemmelig/{id} {
+      allow read, write: if erAdmin();
+    }
+  }
+}
