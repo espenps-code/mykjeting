@@ -2115,28 +2115,31 @@ window.addEventListener("load",()=>{
 });
 </script>
 
-<!-- ============ AI LOGIC (Firebase) – Gemini utan nøkkel i koden ============ -->
+<!-- ============ KI-FORSLAG (Firebase AI Logic) – Gemini uten nøkkel i koden ============
+     Google krever App Check: en skjult robotsjekk (reCAPTCHA) som viser at forespørselen kommer fra denne siden.
+     Alt her, også robotsjekken, lastes først når noen trykker på KI-knappen. -->
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
-  import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-ai.js";
-  try{
-    const cfg = window.FB_CONFIG;
-    if(cfg && cfg.apiKey && cfg.apiKey !== "DIN_API_KEY"){
-      const aiApp = initializeApp(cfg, "aiApp");           // eige app-namn, kolliderer ikkje med Firestore
-      const ai = getAI(aiApp, { backend: new GoogleAIBackend() });
-      const model = getGenerativeModel(ai, {
-        model: window.AI_MODELL || "gemini-2.5-flash",
-        generationConfig: { temperature: 0.9, responseMimeType: "application/json" }
-      });
-      window.aiGenererForslag = async (promptText) => {
-        const result = await model.generateContent(promptText);
-        return result.response.text();
-      };
-      window.aiKlar = true;
-    }
-  }catch(e){
-    console.error("AI Logic kunne ikkje startast:", e);
-    window.aiKlar = false;
+  const V = "https://www.gstatic.com/firebasejs/12.14.0/";
+  const NETTSTEDSNOKKEL = "6LcuME8uAAAAAIuYNcDtl3fTP7QAzn4YOMnx1vR0";   // offentlig, låst til mykjeting.no
+  let modell = null;
+  async function start(){
+    const [{ initializeApp }, { initializeAppCheck, ReCaptchaEnterpriseProvider }, { getAI, getGenerativeModel, GoogleAIBackend }] =
+      await Promise.all([import(V+"firebase-app.js"), import(V+"firebase-app-check.js"), import(V+"firebase-ai.js")]);
+    const app = initializeApp(window.FB_CONFIG, "aiApp");          // eget app-navn, kolliderer ikke med Firestore
+    initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(NETTSTEDSNOKKEL), isTokenAutoRefreshEnabled: false });
+    return getGenerativeModel(getAI(app, { backend: new GoogleAIBackend() }), {
+      model: window.AI_MODELL || "gemini-2.5-flash",
+      generationConfig: { temperature: 0.9, responseMimeType: "application/json" }
+    });
+  }
+  const cfg = window.FB_CONFIG;
+  if(cfg && cfg.apiKey && cfg.apiKey !== "DIN_API_KEY"){
+    window.aiGenererForslag = async (promptText) => {
+      modell = modell || start();
+      let m; try{ m = await modell; }catch(e){ modell = null; throw e; }
+      return (await m.generateContent(promptText)).response.text();
+    };
+    window.aiKlar = true;
   }
 </script>
 </body>
